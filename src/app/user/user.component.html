@@ -1,0 +1,413 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="logo">
+          <h1>MoneyWise</h1>
+          <span class="logo-subtitle">Expense Dashboard</span>
+        </div>
+      </div>
+      
+      <div class="header-right">
+        <div class="user-profile">
+          <div class="user-avatar">
+            {{ user.name?.charAt(0) || 'U' }}
+          </div>
+          <div class="user-info">
+            <h3>{{ user.name || 'User' }}</h3>
+            <p>{{ user.email || 'user@example.com' }}</p>
+          </div>
+          <div class="user-actions">
+            <button class="logout-btn" (click)="logout()" title="Logout">
+              <i class="fas fa-sign-out-alt"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <!-- Sidebar Navigation -->
+    <aside class="dashboard-sidebar">
+      <nav class="sidebar-nav">
+        <a routerLink="/user" class="nav-item active">
+          <i class="fas fa-tachometer-alt"></i>
+          <span>Dashboard</span>
+        </a>
+        <a routerLink="/expense" class="nav-item">
+          <i class="fas fa-money-bill-wave"></i>
+          <span>Expenses</span>
+        </a>
+        <a routerLink="/income" class="nav-item">
+          <i class="fas fa-arrow-up"></i>
+          <span>Income</span>
+        </a>
+        
+        <a routerLink="/budget" class="nav-item">
+          <i class="fas fa-chart-pie"></i>
+          <span>Budget</span>
+        </a>
+        
+        <a routerLink="/reports" class="nav-item">
+          <i class="fas fa-file-alt"></i>
+          <span>Reports</span>
+        </a>
+        
+        <a routerLink="/profile" class="nav-item">
+          <i class="fas fa-user-cog"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="quick-stats">
+          <div class="stat-item">
+            <i class="fas fa-calendar-day"></i>
+            <span>Total: {{ filteredExpenses.length }}</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Content Area -->
+    <div class="dashboard-content">
+      <!-- Loading State -->
+      <div class="loading-state" *ngIf="isLoading">
+        <div class="spinner"></div>
+        <p>Loading your dashboard...</p>
+      </div>
+
+      <!-- Error State -->
+      <div class="error-state" *ngIf="errorMessage && !isLoading">
+        <i class="fas fa-exclamation-circle"></i>
+        <p>{{ errorMessage }}</p>
+        <button class="retry-btn" (click)="loadExpenses()">
+          <i class="fas fa-redo"></i> Retry
+        </button>
+      </div>
+
+      <!-- Content (shown when not loading and no error) -->
+      <ng-container *ngIf="!isLoading && !errorMessage">
+        <!-- Welcome & Date -->
+        <div class="content-header">
+          <div class="welcome-section">
+            <h2>Welcome back, {{ user.name || 'User' }}! 👋</h2>
+            <p>Here's your financial overview</p>
+          </div>
+          <div class="date-section">
+            <div class="date-card">
+              <i class="fas fa-calendar-alt"></i>
+              <span>{{ currentDate | date:'MMMM yyyy' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Financial Summary Cards -->
+        <div class="summary-cards">
+          <div class="summary-card income-card">
+            <div class="card-icon">
+              <i class="fas fa-arrow-down"></i>
+            </div>
+            <div class="card-content">
+              <h4>Total Income</h4>
+              <h2>₹ {{ totalIncome | number:'1.2-2' }}</h2>
+            </div>
+          </div>
+
+          <div class="summary-card expense-card">
+            <div class="card-icon">
+              <i class="fas fa-arrow-up"></i>
+            </div>
+            <div class="card-content">
+              <h4>Total Expenses</h4>
+              <h2>₹ {{ totalExpense | number:'1.2-2' }}</h2>
+            </div>
+          </div>
+
+          <div class="summary-card balance-card">
+            <div class="card-icon">
+              <i class="fas fa-balance-scale"></i>
+            </div>
+            <div class="card-content">
+              <h4>Current Balance</h4>
+              <h2>₹ {{ balance | number:'1.2-2' }}</h2>
+              <p class="card-trend" [class.positive]="balance >= 0" [class.negative]="balance < 0">
+                {{ balance >= 0 ? 'Positive' : 'Negative' }} balance
+              </p>
+            </div>
+          </div>
+
+          <div class="summary-card transactions-card">
+            <div class="card-icon">
+              <i class="fas fa-receipt"></i>
+            </div>
+            <div class="card-content">
+              <h4>Transactions</h4>
+              <h2>{{ filteredExpenses.length }}</h2>
+              <p class="card-trend">
+                Filtered transactions
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== NEW MONTHLY SUMMARY SECTION ===== -->
+        <div class="monthly-summary-section">
+          <!-- Month Filter Component -->
+          <app-month-filter 
+            (monthChange)="onMonthChange($event)" 
+            [totalExpenses]="monthlyTotal">
+          </app-month-filter>
+          
+          <!-- Monthly Stats Cards -->
+          <div class="monthly-stats-grid">
+            <div class="stat-card income">
+              <div class="stat-icon">
+                <i class="fas fa-wallet"></i>
+              </div>
+              <div class="stat-content">
+                <h4>Monthly Income</h4>
+                <h2>₹ {{ monthlyIncome | number:'1.2-2' }}</h2>
+                <small>{{ selectedMonthName }} {{ selectedYear }}</small>
+              </div>
+            </div>
+            
+            <div class="stat-card expenses">
+              <div class="stat-icon">
+                <i class="fas fa-shopping-cart"></i>
+              </div>
+              <div class="stat-content">
+                <h4>Monthly Expenses</h4>
+                <h2>₹ {{ monthlyTotal | number:'1.2-2' }}</h2>
+                <span class="badge" [ngClass]="{'warning': getExpensePercentage() > 80, 'success': getExpensePercentage() <= 80}">
+                  {{ getExpensePercentage() | number:'1.0-0' }}% of income
+                </span>
+              </div>
+            </div>
+            
+            <div class="stat-card savings">
+              <div class="stat-icon">
+                <i class="fas fa-piggy-bank"></i>
+              </div>
+              <div class="stat-content">
+                <h4>Monthly Savings</h4>
+                <h2>₹ {{ getMonthlySavings() | number:'1.2-2' }}</h2>
+                <span class="badge" [ngClass]="{'success': getSavingsPercentage() > 20, 'warning': getSavingsPercentage() <= 20}">
+                  {{ getSavingsPercentage() | number:'1.0-0' }}% saved
+                </span>
+              </div>
+            </div>
+            
+            <div class="stat-card daily-average">
+              <div class="stat-icon">
+                <i class="fas fa-calendar-day"></i>
+              </div>
+              <div class="stat-content">
+                <h4>Daily Average</h4>
+                <h2>₹ {{ getDailyAverage() | number:'1.2-2' }}</h2>
+                <small>per day</small>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Top Spending Categories -->
+          <div class="top-categories" *ngIf="getTopCategories().length > 0">
+            <h4><i class="fas fa-chart-line"></i> Top Spending Categories ({{ selectedMonthName }})</h4>
+            <div class="category-list">
+              <div class="category-item" *ngFor="let cat of getTopCategories()">
+                <div class="category-info">
+                  <span class="category-name">{{ cat.name }}</span>
+                  <span class="category-amount">₹ {{ cat.amount | number:'1.2-2' }}</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress" [style.width.%]="(cat.amount / monthlyTotal) * 100"></div>
+                </div>
+                <span class="category-percent">
+                  {{ (cat.amount / monthlyTotal * 100) | number:'1.0-0' }}%
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== AI INSIGHTS SECTION (ADD THIS) ===== -->
+        <app-insights></app-insights>
+
+        <!-- Filter & Report Section -->
+        <div class="filter-report-section">
+          <!-- Filter Bar -->
+          <div class="filter-bar">
+            <div class="filter-title">
+              <i class="fas fa-filter"></i>
+              <h3>Filter Expenses</h3>
+            </div>
+            
+            <div class="filter-controls">
+              <div class="filter-group">
+                <i class="fas fa-search"></i>
+                <input
+                  type="text"
+                  placeholder="Search expenses..."
+                  [(ngModel)]="searchText"
+                  (input)="applyFilters()"
+                  class="filter-input"
+                />
+              </div>
+
+              <div class="filter-group">
+                <i class="fas fa-tag"></i>
+                <select [(ngModel)]="selectedCategory" (change)="applyFilters()" class="filter-select">
+                  <option value="">All Categories</option>
+                  <option *ngFor="let c of categories" [value]="c.name">
+                    {{ c.name }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <i class="fas fa-calendar"></i>
+                <input
+                  type="month"
+                  [(ngModel)]="selectedMonth"
+                  (change)="applyFilters()"
+                  class="filter-date"
+                />
+              </div>
+
+              <button class="reset-btn" (click)="resetFilters()">
+                <i class="fas fa-redo"></i> Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Report Actions -->
+          <div class="report-actions">
+            <div class="report-title">
+              <i class="fas fa-file-export"></i>
+              <h3>Export Reports</h3>
+            </div>
+            
+            <div class="action-buttons">
+              <button class="action-btn pdf-btn" (click)="downloadPDF()">
+                <i class="fas fa-file-pdf"></i>
+                <span>PDF</span>
+              </button>
+              
+              <button class="action-btn excel-btn" (click)="downloadExcel()">
+                <i class="fas fa-file-excel"></i>
+                <span>Excel</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+          <!-- Pie Chart -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3><i class="fas fa-chart-pie"></i> Expense by Category</h3>
+            </div>
+            <div class="chart-container">
+              <canvas baseChart
+                *ngIf="pieChartData.labels?.length"
+                [type]="pieChartType"
+                [data]="pieChartData">
+              </canvas>
+              <div class="no-data-message" *ngIf="!pieChartData.labels?.length">
+                <i class="fas fa-chart-pie"></i>
+                <p>No data to display</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bar Chart -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3><i class="fas fa-chart-bar"></i> Monthly Expenses</h3>
+            </div>
+            <div class="chart-container">
+              <canvas baseChart
+                *ngIf="barChartData.labels?.length"
+                [type]="barChartType"
+                [data]="barChartData">
+              </canvas>
+              <div class="no-data-message" *ngIf="!barChartData.labels?.length">
+                <i class="fas fa-chart-bar"></i>
+                <p>No data to display</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Line Chart -->
+          <div class="chart-card full-width">
+            <div class="chart-header">
+              <h3><i class="fas fa-chart-line"></i> Expense Trend</h3>
+            </div>
+            <div class="chart-container">
+              <canvas baseChart
+                *ngIf="lineChartData.labels?.length"
+                [type]="lineChartType"
+                [data]="lineChartData">
+              </canvas>
+              <div class="no-data-message" *ngIf="!lineChartData.labels?.length">
+                <i class="fas fa-chart-line"></i>
+                <p>No data to display</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="transactions-section">
+          <div class="section-header">
+            <h3><i class="fas fa-history"></i> Recent Transactions</h3>
+            <a routerLink="/expense" class="view-all">
+              View All <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+          
+          <div class="transactions-table">
+            <div class="table-header">
+              <div class="table-col">Description</div>
+              <div class="table-col">Category</div>
+              <div class="table-col">Date</div>
+              <div class="table-col">Amount</div>
+            </div>
+            
+            <div class="table-body">
+              <div class="table-row" *ngFor="let expense of filteredExpenses.slice(0, 5)">
+                <div class="table-col">
+                  <i class="fas" [ngClass]="getCategoryIcon(expense.categoryName || expense.category)"></i>
+                  <span>{{ expense.title }}</span>
+                </div>
+                <div class="table-col">
+                  <span class="category-badge" [ngClass]="getCategoryClass(expense.categoryName || expense.category)">
+                    {{ expense.categoryName || (expense.category?.name || expense.category) }}
+                  </span>
+                </div>
+                <div class="table-col">
+                  {{ expense.date | date:'shortDate' }}
+                </div>
+                <div class="table-col amount">
+                  <span class="expense-amount">₹ {{ expense.amount }}</span>
+                </div>
+              </div>
+              
+              <div class="empty-state" *ngIf="filteredExpenses.length === 0">
+                <i class="fas fa-receipt"></i>
+                <p>No transactions found</p>
+                <a routerLink="/expense" class="add-expense-btn">
+                  <i class="fas fa-plus"></i> Add Expense
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </main>
+</div>

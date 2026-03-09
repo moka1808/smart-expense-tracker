@@ -1,0 +1,227 @@
+<!-- src/app/admin/admin-category/admin-category.component.html -->
+<div class="categories-container">
+  <!-- Header -->
+  <header class="categories-header">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="logo">
+          <h1>MoneyWise</h1>
+          <span class="logo-subtitle">Category Management</span>
+        </div>
+      </div>
+      
+      <div class="header-right">
+        <div class="header-actions">
+          <a routerLink="/admin" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="categories-main">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="header-info">
+        <h1><i class="fas fa-tags"></i> Manage Categories</h1>
+        <p>Add, edit, and manage expense categories for your application</p>
+      </div>
+      <div class="header-stats">
+        <div class="stat-badge">
+          <i class="fas fa-tag"></i>
+          <span>Total: {{ categories.length }}</span>
+        </div>
+        <div class="stat-badge">
+          <i class="fas fa-toggle-on"></i>
+          <span>Active: {{ getActiveCount() }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Category Card -->
+    <div class="add-category-card">
+      <div class="card-header">
+        <h3><i class="fas fa-plus-circle"></i> Add New Category</h3>
+        <p>Create a new expense category for users</p>
+      </div>
+      
+      <div class="category-form">
+        <div class="input-group">
+          <div class="input-with-icon">
+            <i class="fas fa-tag"></i>
+            <input 
+              type="text" 
+              [(ngModel)]="newCategory"
+              placeholder="Enter category name (e.g., Groceries, Travel)"
+              class="form-input"
+              (keyup.enter)="addCategory()"
+            />
+          </div>
+          <button class="add-btn" (click)="addCategory()">
+            <i class="fas fa-plus"></i> Add Category
+          </button>
+        </div>
+        <p class="input-hint">Categories help users organize their expenses better</p>
+      </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div *ngIf="successMessage" class="alert alert-success">
+      <i class="fas fa-check-circle"></i> {{ successMessage }}
+      <button (click)="clearMessages()" class="close-btn">×</button>
+    </div>
+    
+    <div *ngIf="errorMessage" class="alert alert-error">
+      <i class="fas fa-exclamation-triangle"></i> {{ errorMessage }}
+      <button (click)="clearMessages()" class="close-btn">×</button>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading categories...</p>
+    </div>
+
+    <!-- Categories Table -->
+    <div *ngIf="!isLoading" class="categories-table-card">
+      <div class="table-header">
+        <div class="table-title">
+          <h3><i class="fas fa-list"></i> All Categories</h3>
+          <p>Manage existing expense categories</p>
+        </div>
+        <div class="table-actions">
+          <button class="refresh-btn" (click)="loadCategories()">
+            <i class="fas fa-sync-alt"></i> Refresh
+          </button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="categories-table">
+          <thead>
+            <tr>
+              <th>
+                <i class="fas fa-tag"></i> Category Name
+              </th>
+              <th>
+                <i class="fas fa-chart-pie"></i> Status
+              </th>
+              <th>
+                <i class="fas fa-calendar"></i> Created
+              </th>
+              <th>
+                <i class="fas fa-cogs"></i> Actions
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let c of categories" class="category-row">
+              <td class="category-name">
+                <div class="category-icon">
+                  <i class="fas" [ngClass]="getCategoryIcon(c.name)"></i>
+                </div>
+                <div class="category-details">
+                  <span class="name">{{ c.name }}</span>
+                  <span class="slug">ID: {{ c._id?.substring(0, 8) || 'N/A' }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="status-badge" [ngClass]="c.active ? 'active' : 'inactive'">
+                  <i class="fas fa-circle"></i>
+                  {{ c.active ? 'Active' : 'Disabled' }}
+                </span>
+              </td>
+              <td class="category-date">
+                <i class="far fa-calendar"></i>
+                {{ c.createdAt ? (c.createdAt | date:'mediumDate') : 'N/A' }}
+              </td>
+              <td class="action-buttons">
+                <button class="action-btn toggle-btn" 
+                        [ngClass]="c.active ? 'active-btn' : 'inactive-btn'"
+                        (click)="toggle(c)"
+                        [title]="c.active ? 'Disable Category' : 'Enable Category'">
+                  <i class="fas" [ngClass]="c.active ? 'fa-toggle-on' : 'fa-toggle-off'"></i>
+                  {{ c.active ? 'Disable' : 'Enable' }}
+                </button>
+                
+                <button class="action-btn delete-btn" 
+                        (click)="delete(c._id)"
+                        title="Delete Category">
+                  <i class="fas fa-trash"></i>
+                  Delete
+                </button>
+              </td>
+            </tr>
+
+            <!-- Empty State -->
+            <tr *ngIf="categories.length === 0" class="empty-row">
+              <td colspan="4">
+                <div class="empty-state">
+                  <i class="fas fa-tags"></i>
+                  <h3>No Categories Found</h3>
+                  <p>Add your first category using the form above.</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Table Footer -->
+      <div class="table-footer">
+        <div class="footer-info">
+          Showing {{ categories.length }} categories
+        </div>
+        <div class="pagination">
+          <button class="pagination-btn" disabled>
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <span class="page-info">Page 1 of 1</span>
+          <button class="pagination-btn">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Guidelines -->
+    <div class="guidelines-card">
+      <div class="card-header">
+        <h3><i class="fas fa-lightbulb"></i> Best Practices</h3>
+      </div>
+      <div class="guidelines-list">
+        <div class="guideline-item">
+          <i class="fas fa-check-circle"></i>
+          <span>Use clear, descriptive names (e.g., "Dining Out" instead of "Food")</span>
+        </div>
+        <div class="guideline-item">
+          <i class="fas fa-check-circle"></i>
+          <span>Keep categories broad enough to cover multiple related expenses</span>
+        </div>
+        <div class="guideline-item">
+          <i class="fas fa-check-circle"></i>
+          <span>Disable instead of delete if a category is no longer needed</span>
+        </div>
+        <div class="guideline-item">
+          <i class="fas fa-check-circle"></i>
+          <span>Regularly review and update categories based on user feedback</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="categories-footer">
+    <div class="footer-content">
+      <p>© 2023 MoneyWise Category Management System</p>
+      <div class="footer-links">
+        <a href="#"><i class="fas fa-shield-alt"></i> Privacy</a>
+        <a href="#"><i class="fas fa-file-contract"></i> Terms</a>
+        <a href="#"><i class="fas fa-question-circle"></i> Help</a>
+      </div>
+    </div>
+  </footer>
+</div>

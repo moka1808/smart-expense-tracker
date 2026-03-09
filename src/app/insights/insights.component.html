@@ -1,0 +1,219 @@
+<div class="insights-container">
+  <!-- Header -->
+  <div class="insights-header">
+    <div class="header-left">
+      <i class="fas fa-robot header-icon"></i>
+      <h2>AI Financial Insights</h2>
+    </div>
+    <div class="header-right">
+      <span class="live-badge">
+        <i class="fas fa-circle"></i> LIVE ANALYSIS
+      </span>
+      <button class="refresh-btn" (click)="refreshInsights()" [class.spinning]="isRefreshing">
+        <i class="fas fa-sync-alt"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>AI is analyzing your spending patterns...</p>
+  </div>
+
+  <!-- Content -->
+  <div class="insights-content" *ngIf="!isLoading">
+    <!-- Financial Health Score -->
+    <div class="health-score-section" *ngIf="healthScore">
+      <div class="health-score-card">
+        <div class="score-circle" [style.background]="getHealthGradient()">
+          <span class="score-value">{{ healthScore.score }}</span>
+          <span class="score-grade">{{ healthScore.grade }}</span>
+        </div>
+        <div class="score-details">
+          <h3>Financial Health Score</h3>
+          <p class="health-message">{{ healthScore.message }}</p>
+          <div class="metrics-grid">
+            <div class="metric">
+              <span class="metric-label">Savings Rate</span>
+              <div class="progress-bar">
+                <div class="progress" [style.width.%]="healthScore.metrics.savingsRate"></div>
+              </div>
+              <span class="metric-value">{{ healthScore.metrics.savingsRate }}%</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Budget Adherence</span>
+              <div class="progress-bar">
+                <div class="progress" [style.width.%]="healthScore.metrics.budgetAdherence"></div>
+              </div>
+              <span class="metric-value">{{ healthScore.metrics.budgetAdherence }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerts Section (High Priority) -->
+    <div class="alerts-section" *ngIf="getHighPriorityInsights().length > 0">
+      <h3><i class="fas fa-exclamation-triangle"></i> Important Alerts</h3>
+      <div class="alerts-grid">
+        <div class="alert-card" *ngFor="let insight of getHighPriorityInsights()" [class]="insight.type">
+          <div class="alert-icon">
+            <i class="fas" [ngClass]="insight.icon"></i>
+          </div>
+          <div class="alert-content">
+            <h4>{{ insight.title }}</h4>
+            <p>{{ insight.message }}</p>
+            <div class="alert-footer">
+              <span class="alert-category" *ngIf="insight.category">
+                <i class="fas fa-tag"></i> {{ insight.category }}
+              </span>
+              <span class="alert-value" *ngIf="insight.value">
+                ₹{{ insight.value | number }}
+              </span>
+              <button class="alert-action" *ngIf="insight.action" (click)="takeAction(insight)">
+                {{ insight.action }} <i class="fas fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Insights Grid -->
+    <div class="insights-grid">
+      <!-- Unusual Spending -->
+      <div class="insight-card" *ngFor="let insight of unusualSpending">
+        <div class="card-header warning">
+          <i class="fas" [ngClass]="insight.icon"></i>
+          <span class="badge">Alert</span>
+        </div>
+        <div class="card-body">
+          <h4>{{ insight.title }}</h4>
+          <p>{{ insight.message }}</p>
+          <div class="card-footer">
+            <span class="percentage" *ngIf="insight.percentage">
+              <i class="fas fa-arrow-up"></i> {{ insight.percentage }}%
+            </span>
+            <button class="action-btn" (click)="viewDetails(insight)">
+              View Details
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saving Opportunities -->
+      <div class="insight-card" *ngFor="let insight of savingOpportunities">
+        <div class="card-header success">
+          <i class="fas" [ngClass]="insight.icon"></i>
+          <span class="badge">Opportunity</span>
+        </div>
+        <div class="card-body">
+          <h4>{{ insight.title }}</h4>
+          <p>{{ insight.message }}</p>
+          <div class="card-footer">
+            <span class="saving-amount" *ngIf="insight.value">
+              Save ₹{{ insight.value | number }}
+            </span>
+            <button class="action-btn" (click)="createBudget(insight)">
+              Create Budget
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Predictions -->
+      <div class="insight-card" *ngIf="prediction">
+        <div class="card-header prediction">
+          <i class="fas" [ngClass]="prediction.icon"></i>
+          <span class="badge">AI Prediction</span>
+        </div>
+        <div class="card-body">
+          <h4>{{ prediction.title }}</h4>
+          <p>{{ prediction.message }}</p>
+          <div class="prediction-meter">
+            <div class="meter-bar">
+              <div class="meter-fill" [style.width.%]="getPredictionConfidence()"></div>
+            </div>
+            <span class="confidence">{{ getPredictionConfidence() }}% confidence</span>
+          </div>
+          <button class="action-btn" (click)="takeAction(prediction)">
+            {{ prediction.action }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spending Patterns -->
+    <div class="patterns-section" *ngIf="patterns">
+      <h3><i class="fas fa-chart-pie"></i> Spending Patterns</h3>
+      <div class="patterns-grid">
+        <div class="pattern-card">
+          <i class="fas fa-calendar-day"></i>
+          <div>
+            <h4>Highest Spending Day</h4>
+            <p class="highlight">{{ patterns.highestSpendingDay }}</p>
+            <small>₹{{ patterns.amount | number }} on average</small>
+          </div>
+        </div>
+        
+        <div class="pattern-card">
+          <i class="fas fa-clock"></i>
+          <div>
+            <h4>Peak Spending Time</h4>
+            <p class="highlight">{{ getPeakSpendingTime() }}</p>
+          </div>
+        </div>
+        
+        <div class="pattern-card">
+          <i class="fas fa-repeat"></i>
+          <div>
+            <h4>Recurring Expenses</h4>
+            <p class="highlight">{{ getRecurringCount() }} subscriptions</p>
+            <small>₹{{ getRecurringTotal() | number }}/month</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Smart Tips -->
+    <div class="tips-section">
+      <h3><i class="fas fa-lightbulb"></i> Smart Money Tips</h3>
+      <div class="tips-list">
+        <div class="tip-item" *ngFor="let tip of tips" [class.high-priority]="tip.priority === 'high'">
+          <div class="tip-icon">
+            <i class="fas" [ngClass]="tip.icon"></i>
+          </div>
+          <div class="tip-content">
+            <p>{{ tip.tip }}</p>
+            <div class="tip-footer" *ngIf="tip.potentialSavings">
+              <span class="potential-savings">
+                <i class="fas fa-coins"></i> Save ₹{{ tip.potentialSavings | number }}
+              </span>
+              <span class="tip-category" *ngIf="tip.category">
+                {{ tip.category }}
+              </span>
+            </div>
+          </div>
+          <button class="tip-action" (click)="applyTip(tip)" *ngIf="tip.priority === 'high'">
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Anomalies -->
+    <div class="anomalies-section" *ngIf="anomalies.length > 0">
+      <h3><i class="fas fa-bolt"></i> Unusual Transactions</h3>
+      <div class="anomalies-list">
+        <div class="anomaly-item" *ngFor="let anomaly of anomalies">
+          <i class="fas fa-exclamation-circle"></i>
+          <span>{{ anomaly.message }}</span>
+          <button class="review-btn" (click)="reviewTransaction(anomaly)">
+            Review
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,244 @@
+<div class="admin-container">
+  <!-- Header -->
+  <header class="admin-header">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="logo">
+          <h1>MoneyWise</h1>
+          <span class="logo-subtitle">Admin Dashboard</span>
+        </div>
+      </div>
+      
+      <div class="header-right">
+        <div class="admin-user-info">
+          <div class="user-avatar">
+            <i class="fas fa-user-shield"></i>
+          </div>
+          <div class="user-details">
+            <span class="user-role">Administrator</span>
+            <span class="user-name">System Admin</span>
+          </div>
+          <button class="logout-btn" (click)="logout()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+      <h1>Welcome to Admin Dashboard</h1>
+      <p>Monitor and manage your MoneyWise application from here</p>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="stats-section">
+      <div class="section-header">
+        <h2><i class="fas fa-chart-line"></i> System Overview</h2>
+        <p>Real-time statistics and metrics</p>
+      </div>
+      
+      <div class="stats-grid">
+        <div class="stat-card user-stat">
+          <div class="stat-icon">
+            <i class="fas fa-users"></i>
+          </div>
+          <div class="stat-content">
+            <h3>Total Users</h3>
+            <h2>{{ totalUsers }}</h2>
+            <p class="stat-trend">
+              <i class="fas fa-arrow-up"></i> Active accounts
+            </p>
+          </div>
+        </div>
+        
+        <div class="stat-card expense-stat">
+          <div class="stat-icon">
+            <i class="fas fa-receipt"></i>
+          </div>
+          <div class="stat-content">
+            <h3>Total Expenses</h3>
+            <h2>{{ totalExpenses }}</h2>
+            <p class="stat-trend">
+              <i class="fas fa-file-invoice"></i> All transactions
+            </p>
+          </div>
+        </div>
+        
+        <div class="stat-card amount-stat">
+          <div class="stat-icon">
+            <i class="fas fa-rupee-sign"></i>
+          </div>
+          <div class="stat-content">
+            <h3>Total Amount</h3>
+            <h2>₹ {{ totalExpenseAmount | number:'1.2-2' }}</h2>
+            <p class="stat-trend">
+              <i class="fas fa-money-bill-wave"></i> Total tracked
+            </p>
+          </div>
+        </div>
+        
+        <div class="stat-card avg-stat">
+          <div class="stat-icon">
+            <i class="fas fa-calculator"></i>
+          </div>
+          <div class="stat-content">
+            <h3>Avg. per User</h3>
+            <h2>₹ {{ getAverageExpense() | number:'1.2-2' }}</h2>
+            <p class="stat-trend">
+              <i class="fas fa-chart-pie"></i> Average spending
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Actions -->
+    <div class="actions-section">
+      <div class="section-header">
+        <h2><i class="fas fa-cogs"></i> Management Tools</h2>
+        <p>Quick access to administrative functions</p>
+      </div>
+      
+      <div class="actions-grid">
+        <div class="action-card user-management" (click)="goToUsers()">
+          <div class="action-icon">
+            <i class="fas fa-user-cog"></i>
+          </div>
+          <div class="action-content">
+            <h3>User Management</h3>
+            <p>View, edit, and manage all user accounts</p>
+            <span class="action-count">{{ totalUsers }} users</span>
+          </div>
+          <div class="action-arrow">
+            <i class="fas fa-arrow-right"></i>
+          </div>
+        </div>
+        
+        <a routerLink="/admin/categories" class="action-card category-management">
+          <div class="action-icon">
+            <i class="fas fa-tags"></i>
+          </div>
+          <div class="action-content">
+            <h3>Category Management</h3>
+            <p>Manage expense categories and settings</p>
+            <span class="action-count">Customize categories</span>
+          </div>
+          <div class="action-arrow">
+            <i class="fas fa-arrow-right"></i>
+          </div>
+        </a>
+        
+        <div class="action-card expense-management">
+          <div class="action-icon">
+            <i class="fas fa-file-invoice-dollar"></i>
+          </div>
+          <div class="action-content">
+            <h3>Expense Reports</h3>
+            <p>View detailed expense reports and analytics</p>
+            <span class="action-count">{{ totalExpenses }} expenses</span>
+          </div>
+          <div class="action-arrow">
+            <i class="fas fa-arrow-right"></i>
+          </div>
+        </div>
+        
+        <div class="action-card system-settings">
+          <div class="action-icon">
+            <i class="fas fa-sliders-h"></i>
+          </div>
+          <div class="action-content">
+            <h3>System Settings</h3>
+            <p>Configure application settings and preferences</p>
+            <span class="action-count">Admin controls</span>
+          </div>
+          <div class="action-arrow">
+            <i class="fas fa-arrow-right"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="activity-section">
+      <div class="section-header">
+        <h2><i class="fas fa-history"></i> Recent Activity</h2>
+        <p>Latest system events and user actions</p>
+      </div>
+      
+      <div class="activity-card">
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="activity-icon success">
+              <i class="fas fa-user-plus"></i>
+            </div>
+            <div class="activity-details">
+              <h4>New User Registration</h4>
+              <p>John Doe registered a new account</p>
+              <span class="activity-time">2 hours ago</span>
+            </div>
+          </div>
+          
+          <div class="activity-item">
+            <div class="activity-icon warning">
+              <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="activity-details">
+              <h4>High Expense Alert</h4>
+              <p>Large expense recorded in Shopping category</p>
+              <span class="activity-time">4 hours ago</span>
+            </div>
+          </div>
+          
+          <div class="activity-item">
+            <div class="activity-icon info">
+              <i class="fas fa-tag"></i>
+            </div>
+            <div class="activity-details">
+              <h4>Category Updated</h4>
+              <p>New category "Entertainment" was added</p>
+              <span class="activity-time">1 day ago</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="activity-stats">
+          <div class="stat-box">
+            <h4>System Health</h4>
+            <div class="health-indicator">
+              <div class="health-bar">
+                <div class="health-fill" style="width: 95%"></div>
+              </div>
+              <span class="health-percent">95%</span>
+            </div>
+            <p class="health-status">All systems operational</p>
+          </div>
+          
+          <div class="stat-box">
+            <h4>Server Status</h4>
+            <div class="server-status online">
+              <i class="fas fa-circle"></i>
+              <span>Online</span>
+            </div>
+            <p class="server-uptime">Uptime: 99.9%</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="admin-footer">
+    <div class="footer-content">
+      <p>© 2023 MoneyWise Admin Panel. Secure management system.</p>
+      <div class="footer-links">
+        <a href="#"><i class="fas fa-shield-alt"></i> Security</a>
+        <a href="#"><i class="fas fa-life-ring"></i> Support</a>
+        <a href="#"><i class="fas fa-envelope"></i> Contact</a>
+      </div>
+    </div>
+  </footer>
+</div>

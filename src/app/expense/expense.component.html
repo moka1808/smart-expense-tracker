@@ -1,0 +1,224 @@
+<div class="expense-container">
+  <!-- Header -->
+  <header class="expense-header">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="logo">
+          <h1>MoneyWise</h1>
+          <span class="logo-subtitle">Expense Manager</span>
+        </div>
+      </div>
+      
+      <div class="header-right">
+        <div class="header-actions">
+          <button class="back-dashboard-btn" (click)="back()">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+          </button>
+          <div class="user-welcome">
+            <i class="fas fa-user-circle"></i>
+            <span>Manage Expenses</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="expense-main">
+    <!-- Income Section -->
+    <div class="income-section">
+      <div class="section-header">
+        <h2><i class="fas fa-wallet"></i> Set Your Income</h2>
+        <p>Enter your total monthly income to track your savings</p>
+      </div>
+      
+      <div class="income-card">
+        <div class="income-input-group">
+          <div class="input-with-icon">
+            <i class="fas fa-rupee-sign"></i>
+            <input
+              type="number"
+              placeholder="Enter monthly income"
+              [(ngModel)]="income"
+              class="income-input"
+            />
+          </div>
+          <p class="income-hint">This helps calculate your monthly balance</p>
+        </div>
+        <button class="save-income-btn" (click)="saveIncome()">
+          <i class="fas fa-save"></i> Save Income
+        </button>
+      </div>
+    </div>
+
+    <!-- Add Expense Section -->
+    <div class="expense-form-section">
+      <div class="section-header">
+        <h2>
+          <i class="fas fa-plus-circle"></i> 
+          {{ isEdit ? 'Edit Expense' : 'Add New Expense' }}
+        </h2>
+        <p>Track where your money goes</p>
+      </div>
+      
+      <div class="expense-form-card">
+        <div class="form-grid">
+          <!-- Title -->
+          <div class="form-group">
+            <label><i class="fas fa-tag"></i> Title</label>
+            <input 
+              type="text" 
+              [(ngModel)]="expense.title"
+              placeholder="Lunch, Groceries, Movie..."
+              class="form-input"
+            />
+          </div>
+
+          <!-- Amount -->
+          <div class="form-group">
+            <label><i class="fas fa-rupee-sign"></i> Amount</label>
+            <div class="amount-input-wrapper">
+              <span class="currency-symbol">₹</span>
+              <input 
+                type="number" 
+                [(ngModel)]="expense.amount"
+                placeholder="0.00"
+                class="form-input amount-input"
+              />
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div class="form-group">
+            <label><i class="fas fa-layer-group"></i> Category</label>
+            <select [(ngModel)]="expense.category" class="form-select" required>
+              <option value="">Select Category</option>
+              <option *ngFor="let c of categories" [value]="c._id">
+                {{ c.name }}
+              </option>
+            </select>
+            <div class="category-icons">
+              <span *ngFor="let c of categories" 
+                    class="category-icon"
+                    [class.active]="expense.category === c._id"
+                    (click)="expense.category = c._id"
+                    [title]="c.name">
+                <i class="fas" [ngClass]="getCategoryIcon(c.name)"></i>
+              </span>
+            </div>
+          </div>
+
+          <!-- Date -->
+          <div class="form-group">
+            <label><i class="fas fa-calendar-alt"></i> Date</label>
+            <input 
+              type="date" 
+              [(ngModel)]="expense.date"
+              class="form-input"
+            />
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="form-actions">
+          <button class="btn-secondary" *ngIf="isEdit" (click)="resetForm()">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+          <button class="btn-primary" (click)="saveExpense()">
+            <i class="fas" [class.fa-save]="isEdit" [class.fa-plus]="!isEdit"></i>
+            {{ isEdit ? 'Update Expense' : 'Add Expense' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Expense List Section -->
+    <div class="expense-list-section">
+      <div class="section-header">
+        <div class="list-header-left">
+          <h2><i class="fas fa-list"></i> Expense List</h2>
+          <div class="list-stats">
+            <span class="stat-badge">
+              <i class="fas fa-receipt"></i>
+              Total: {{ expenses.length }}
+            </span>
+            <span class="stat-badge">
+              <i class="fas fa-rupee-sign"></i>
+              Amount: ₹ {{ getTotalAmount() }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expense Table -->
+      <div class="expense-table-card">
+        <div class="table-responsive">
+          <table class="expense-table">
+            <thead>
+              <tr>
+                <th><i class="fas fa-tag"></i> Title</th>
+                <th><i class="fas fa-rupee-sign"></i> Amount</th>
+                <th><i class="fas fa-layer-group"></i> Category</th>
+                <th><i class="fas fa-calendar"></i> Date</th>
+                <th><i class="fas fa-cog"></i> Actions</th>
+              </tr>
+            </thead>
+            
+            <tbody>
+              <tr *ngFor="let e of expenses; let i = index" class="table-row">
+                <td class="expense-title">
+                  <i class="fas" [ngClass]="getCategoryIcon(e.categoryName || e.category)"></i>
+                  <span>{{ e.title }}</span>
+                </td>
+                <td class="expense-amount">
+                  <span class="amount-value">₹ {{ e.amount }}</span>
+                </td>
+                <td>
+                  <span class="category-badge" [ngClass]="getCategoryClass(e.categoryName || e.category)">
+                    {{ e.categoryName || (e.category?.name || e.category) }}
+                  </span> 
+                </td>
+                <td class="expense-date">
+                  <i class="far fa-clock"></i>
+                  {{ e.date | date:'dd MMM yyyy' }}
+                </td>
+                <td class="action-buttons">
+                  <button class="action-btn edit-btn" (click)="editExpense(i)" title="Edit">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="action-btn delete-btn" (click)="deleteExpense(i)" title="Delete">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+              
+              <tr *ngIf="expenses.length === 0" class="empty-row">
+                <td colspan="5">
+                  <div class="empty-state">
+                    <i class="fas fa-receipt"></i>
+                    <h3>No Expenses Yet</h3>
+                    <p>Start tracking your expenses by adding one above</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Table Footer -->
+        <div class="table-footer">
+          <div class="pagination-info">
+            Showing {{ expenses.length }} expenses
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="expense-footer">
+    <div class="footer-content">
+      <p>© 2023 MoneyWise Expense Manager. Track smart, spend wiser.</p>
+    </div>
+  </footer>
+</div>

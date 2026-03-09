@@ -1,0 +1,272 @@
+<!-- Back to Dashboard Button -->
+<div class="back-dashboard-section">
+  <button class="btn-back-dashboard" (click)="goToDashboard()">
+    <span class="back-arrow">←</span>
+    Back to Dashboard
+  </button>
+</div>
+
+<div class="income-page">
+  <!-- Header -->
+  <div class="header-section">
+    <div class="header-content">
+      <div class="header-text">
+        <h1 class="header-title">Income Management</h1>
+        <p class="header-subtitle">Track and manage all your income sources in one place</p>
+      </div>
+      <div class="total-income-card">
+        <div class="card-flex">
+          <div>
+            <p class="total-income-text">Total Income</p>
+            <p class="total-income-amount">₹{{ totalIncome.toLocaleString() }}</p>
+          </div>
+          <div class="total-income-icon">
+            ₹
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Income Form -->
+  <div class="add-income-section">
+    <div class="form-container">
+      <div class="form-header">
+        <div class="form-header-line"></div>
+        <h2 class="form-header-title">Add New Income</h2>
+      </div>
+      <div class="form-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Income Source</label>
+            <input 
+              type="text"
+              placeholder="e.g., Salary, Freelance, Investment"
+              class="form-input"
+              [(ngModel)]="newIncome.title"
+            />
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Amount (₹)</label>
+            <div class="input-with-icon">
+              <span class="input-icon">₹</span>
+              <input 
+                type="number" 
+                placeholder="0.00"
+                min="0"
+                step="0.01"
+                class="form-input pl-8"
+                [(ngModel)]="newIncome.amount"
+              />
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <div class="select-wrapper">
+              <select class="form-input pr-10" [(ngModel)]="newIncome.category">
+                <option value="" disabled selected>Select Category</option>
+                <option value="salary">Salary</option>
+                <option value="freelance">Freelance</option>
+                <option value="investment">Investment</option>
+                <option value="business">Business</option>
+                <option value="rental">Rental Income</option>
+                <option value="other">Other</option>
+              </select>
+              <div class="select-arrow">
+                ▼
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input 
+              type="date" 
+              class="form-input"
+              [(ngModel)]="newIncome.date"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Notes (Optional)</label>
+            <input 
+              type="text"
+              placeholder="Add any notes..."
+              class="form-input"
+              [(ngModel)]="newIncome.notes"
+            />
+          </div>
+          
+          <div class="form-group form-actions-container">
+            <div class="form-actions">
+              <button class="btn btn-primary" (click)="addIncome()">
+                Add Income
+              </button>
+              <button class="btn-secondary" (click)="resetForm()">
+                Clear
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Management Buttons -->
+  <div class="data-management-section">
+    <button class="btn-secondary" (click)="exportData()">
+      Export Data
+    </button>
+    <label class="btn-secondary">
+      Import Data
+      <input type="file" accept=".json" (change)="importData($event)" style="display: none;">
+    </label>
+    <button class="btn-clear-all" (click)="clearAllData()">
+      Clear All Data
+    </button>
+  </div>
+
+  <!-- Income List -->
+  <div class="income-list-section">
+    <div class="table-header">
+      <div class="table-title-section">
+        <div class="table-title-group">
+          <div class="table-title-line"></div>
+          <h2 class="table-title">Income History</h2>
+          <span class="record-count">{{ filteredIncomes.length }} records</span>
+        </div>
+        <div class="table-controls">
+          <div class="search-container">
+            <input 
+              type="text" 
+              placeholder="Search income..." 
+              class="search-input"
+              [(ngModel)]="searchQuery"
+              (input)="filterIncomes()"
+            />
+            <div class="search-icon">🔍</div>
+          </div>
+          <select class="category-filter" [(ngModel)]="selectedCategory" (change)="filterIncomes()">
+            <option value="all">All Categories</option>
+            <option value="salary">Salary</option>
+            <option value="freelance">Freelance</option>
+            <option value="investment">Investment</option>
+            <option value="business">Business</option>
+            <option value="rental">Rental Income</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <div class="table-container">
+      <table class="income-table">
+        <thead class="table-head">
+          <tr>
+            <th>Source</th>
+            <th>Amount</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody class="table-body">
+          @if (filteredIncomes.length === 0) {
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <div class="empty-icon">
+                    ₹
+                  </div>
+                  <h3 class="empty-title">
+                    @if (searchQuery || selectedCategory !== 'all') {
+                      No matching records found
+                    } @else {
+                      No income records yet
+                    }
+                  </h3>
+                  <p class="empty-description">
+                    @if (searchQuery || selectedCategory !== 'all') {
+                      Try adjusting your search or filter
+                    } @else {
+                      Add your first income source to get started
+                    }
+                  </p>
+                </div>
+              </td>
+            </tr>
+          } @else {
+            @for (income of filteredIncomes; track income.id) {
+              <tr>
+                <td>
+                  <div class="income-source">
+                    <div class="source-icon">
+                      @switch (income.category) {
+                        @case ('salary') { 💼 }
+                        @case ('freelance') { 💻 }
+                        @case ('investment') { 📈 }
+                        @case ('business') { 🏪 }
+                        @case ('rental') { 🏠 }
+                        @default { ₹ }
+                      }
+                    </div>
+                    <div>
+                      <p class="source-name">{{ income.title }}</p>
+                      @if (income.notes) {
+                        <p class="source-notes">{{ income.notes }}</p>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <p class="income-amount">₹{{ income.amount.toLocaleString() }}</p>
+                </td>
+                <td>
+                  <span class="badge {{ income.category }}">
+                    {{ income.category | titlecase }}
+                  </span>
+                </td>
+                <td>
+                  @if (income.date) {
+                    <p class="income-date">{{ formatDate(income.date) }}</p>
+                    <p class="income-day">{{ getDayOfWeek(income.date) }}</p>
+                  }
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="action-btn edit-btn" (click)="editIncome(income)" title="Edit">
+                      ✏️
+                    </button>
+                    <button class="action-btn delete-btn" (click)="deleteIncome(income)" title="Delete">
+                      🗑️
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- Pagination/Footer -->
+    @if (filteredIncomes.length > 0) {
+      <div class="pagination">
+        <div class="pagination-info">
+          Showing <span class="pagination-count">{{ filteredIncomes.length }}</span> income records
+        </div>
+        <div class="pagination-controls">
+          <button class="page-btn" [disabled]="currentPage === 1" (click)="prevPage()">
+            Previous
+          </button>
+          <span class="current-page">{{ currentPage }}</span>
+          <button class="page-btn" [disabled]="currentPage * itemsPerPage >= filteredIncomes.length" (click)="nextPage()">
+            Next
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

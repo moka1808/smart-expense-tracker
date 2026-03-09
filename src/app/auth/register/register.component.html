@@ -1,0 +1,274 @@
+<div class="register-container">
+  <!-- Header (Same as home page) -->
+  <header class="register-header">
+    <div class="header-container">
+      <div class="logo">
+        <h1>MoneyWise</h1>
+        <span class="logo-subtitle">Smart Expense Tracker</span>
+      </div>
+      
+      <div class="back-home">
+        <a routerLink="/" class="back-link">
+          <i class="fas fa-arrow-left"></i> Back to Home
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Registration Section -->
+  <div class="register-main">
+    <div class="register-wrapper">
+      <!-- Left Side - Benefits/Info -->
+      <div class="register-left">
+        <div class="register-illustration">
+          <img src="https://cdn-icons-png.flaticon.com/512/3135/3135768.png" alt="Join MoneyWise">
+        </div>
+        
+        <div class="register-benefits">
+          <h3>Why Join MoneyWise?</h3>
+          
+          <div class="benefit-item">
+            <div class="benefit-icon">
+              <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="benefit-content">
+              <h4>Smart Analytics</h4>
+              <p>Get insights into your spending habits with detailed reports</p>
+            </div>
+          </div>
+          
+          <div class="benefit-item">
+            <div class="benefit-icon">
+              <i class="fas fa-bullseye"></i>
+            </div>
+            <div class="benefit-content">
+              <h4>Goal Tracking</h4>
+              <p>Set and track financial goals with progress monitoring</p>
+            </div>
+          </div>
+          
+          <div class="benefit-item">
+            <div class="benefit-icon">
+              <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="benefit-content">
+              <h4>Secure & Private</h4>
+              <p>Bank-level encryption for your financial data</p>
+            </div>
+          </div>
+          
+          <div class="benefit-item">
+            <div class="benefit-icon">
+              <i class="fas fa-sync-alt"></i>
+            </div>
+            <div class="benefit-content">
+              <h4>Real-time Sync</h4>
+              <p>Access your data across all devices instantly</p>
+            </div>
+          </div>
+          
+          <div class="testimonial-quote">
+            <i class="fas fa-quote-left"></i>
+            <p>"MoneyWise helped me save 30% more in just 3 months!"</p>
+            <div class="quote-author">- Sarah, Freelancer</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side - Registration Form -->
+      <div class="register-right">
+        <div class="register-card">
+          <div class="register-header-card">
+            <h2>Create Your Account</h2>
+            <p class="register-subtitle">Start your journey to financial freedom</p>
+          </div>
+
+          <!-- Registration Form -->
+          <form class="register-form">
+            <!-- Full Name -->
+            <div class="form-group">
+              <label for="name">
+                <i class="fas fa-user"></i> Full Name
+              </label>
+              <input 
+                type="text" 
+                id="name" 
+                placeholder="John Doe" 
+                [(ngModel)]="user.name"
+                name="name"
+                class="form-input"
+              >
+              <div class="input-hint">Enter your full name as per ID</div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+              <label for="email">
+                <i class="fas fa-envelope"></i> Email Address
+              </label>
+              <input 
+                type="email" 
+                id="email" 
+                placeholder="you@example.com" 
+                [(ngModel)]="user.email"
+                name="email"
+                class="form-input"
+              >
+              <div class="input-hint">We'll send verification to this email</div>
+            </div>
+
+            <!-- Phone Number -->
+            <div class="form-group">
+              <label for="phone">
+                <i class="fas fa-phone"></i> Phone Number
+              </label>
+              <div class="phone-input-wrapper">
+                <span class="country-code">+1</span>
+                <input 
+                  type="text" 
+                  id="phone" 
+                  placeholder="1234567890" 
+                  [(ngModel)]="user.phone"
+                  name="phone"
+                  class="form-input phone-input"
+                >
+              </div>
+              <div class="input-hint">10-digit number without country code</div>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+              <label for="password">
+                <i class="fas fa-lock"></i> Password
+              </label>
+              <input 
+                type="password" 
+                id="password" 
+                placeholder="••••••••" 
+                [(ngModel)]="user.password"
+                name="password"
+                class="form-input"
+              >
+              <div class="password-strength">
+                <div class="strength-bar"></div>
+                <span class="strength-text">Password strength: Weak</span>
+              </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="form-group">
+              <label for="confirmPassword">
+                <i class="fas fa-lock"></i> Confirm Password
+              </label>
+              <input 
+                type="password" 
+                id="confirmPassword" 
+                placeholder="••••••••" 
+                [(ngModel)]="user.confirmPassword"
+                name="confirmPassword"
+                class="form-input"
+              >
+              <div class="input-hint">Re-enter your password</div>
+            </div>
+
+            <!-- Terms & Conditions -->
+            <div class="terms-agreement">
+              <label class="checkbox">
+                <input type="checkbox" id="terms">
+                <span class="checkmark"></span>
+                <span class="terms-text">
+                  I agree to the 
+                  <a href="#" class="terms-link">Terms of Service</a> 
+                  and 
+                  <a href="#" class="terms-link">Privacy Policy</a>
+                </span>
+              </label>
+            </div>
+
+            <!-- Register Button -->
+            <button class="btn-register" (click)="register()">
+              <i class="fas fa-user-plus"></i> Create Account
+            </button>
+
+            <!-- Divider -->
+            <div class="register-divider">
+              <span>or sign up with</span>
+            </div>
+
+            <!-- Social Signup -->
+            <div class="social-signup">
+              <button type="button" class="social-btn google">
+                <i class="fab fa-google"></i> Google
+              </button>
+              <button type="button" class="social-btn facebook">
+                <i class="fab fa-facebook"></i> Facebook
+              </button>
+            </div>
+
+            <!-- Login Link -->
+            <div class="login-link">
+              Already have an account? 
+              <a routerLink="/login" class="login-text">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+              </a>
+            </div>
+          </form>
+
+          <!-- Progress Steps -->
+          <div class="progress-steps">
+            <div class="step active">
+              <div class="step-number">1</div>
+              <div class="step-info">
+                <div class="step-title">Account Setup</div>
+                <div class="step-desc">Basic information</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-number">2</div>
+              <div class="step-info">
+                <div class="step-title">Verification</div>
+                <div class="step-desc">Email & Phone</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-number">3</div>
+              <div class="step-info">
+                <div class="step-title">Complete</div>
+                <div class="step-desc">Start tracking</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security Assurance -->
+        <div class="security-assurance">
+          <div class="security-item">
+            <i class="fas fa-shield-alt"></i>
+            <span>256-bit SSL Encryption</span>
+          </div>
+          <div class="security-item">
+            <i class="fas fa-database"></i>
+            <span>Secure MongoDB Storage</span>
+          </div>
+          <div class="security-item">
+            <i class="fas fa-user-check"></i>
+            <span>GDPR Compliant</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="register-footer">
+    <div class="footer-container">
+      <p>&copy; 2023 MoneyWise Expense Tracker. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Help Center</a>
+        <a href="#">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+</div>
