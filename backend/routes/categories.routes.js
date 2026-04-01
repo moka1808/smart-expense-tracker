@@ -1,25 +1,19 @@
-// routes/categories.routes.js
 const express = require('express');
 const router = express.Router();
 const Category = require('../models/category.model');
-const User = require('../models/users.model'); // ADD THIS
-const auth = require('../middleware/auth'); // ADD THIS
+const User = require('../models/users.model');
+const auth = require('../middleware/auth');
 
 // ================= PUBLIC ROUTES =================
 
 // GET all ACTIVE categories (for user dropdown) - NO AUTH REQUIRED
 router.get('/active', async (req, res) => {
   try {
-    console.log('📊 GET active categories');
     const categories = await Category.find({ active: true }).sort({ name: 1 });
-    console.log(`✅ Found ${categories.length} active categories`);
     res.json(categories);
   } catch (err) {
     console.error('❌ Error fetching active categories:', err);
-    res.status(500).json({ 
-      message: 'Server error', 
-      error: err.message 
-    });
+    res.status(500).json({ message: 'Server error', error: err.message });
   }
 });
 
@@ -28,73 +22,40 @@ router.get('/active', async (req, res) => {
 // GET ALL categories (admin view - shows all including inactive)
 router.get('/admin', auth, async (req, res) => {
   try {
-    console.log('📊 GET all categories (admin) - User ID:', req.userId);
-    
-    // Check if user is admin
     const user = await User.findById(req.userId);
-    
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
-    }
-    
+    if (!user) return res.status(404).json({ message: 'User not found' });
     if (user.role !== 'admin') {
-      console.log('❌ User is not admin. Role:', user.role);
-      return res.status(403).json({ 
-        message: 'Admin access required',
-        userRole: user.role 
-      });
+      return res.status(403).json({ message: 'Admin access required' });
     }
     
     const categories = await Category.find().sort({ createdAt: -1 });
-    console.log(`✅ Found ${categories.length} categories for admin`);
-    
     res.json(categories);
-    
   } catch (err) {
     console.error('❌ Error fetching admin categories:', err);
-    res.status(500).json({ 
-      message: 'Server error', 
-      error: err.message 
-    });
+    res.status(500).json({ message: 'Server error', error: err.message });
   }
 });
 
-// ADD new category (admin only)
+// POST - Add new category
 router.post('/', auth, async (req, res) => {
   try {
-    console.log('📝 ADD category request - User ID:', req.userId);
-    
-    // Check if user is admin
     const user = await User.findById(req.userId);
-    
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
-    }
-    
+    if (!user) return res.status(404).json({ message: 'User not found' });
     if (user.role !== 'admin') {
-      console.log('❌ User is not admin. Role:', user.role);
-      return res.status(403).json({ 
-        message: 'Admin access required',
-        userRole: user.role 
-      });
+      return res.status(403).json({ message: 'Admin access required' });
     }
     
     const { name } = req.body;
-    
     if (!name || name.trim() === '') {
       return res.status(400).json({ message: 'Category name is required' });
     }
     
-    // Check if category already exists
     const existingCategory = await Category.findOne({ 
-      name: { $regex: new RegExp(`^${name.trim()}$`, 'i') } 
+      name: { $regex: new RegExp('^' + name.trim() + '$', 'i') } 
     });
     
     if (existingCategory) {
-      return res.status(400).json({ 
-        message: 'Category already exists',
-        existingCategory: existingCategory.name 
-      });
+      return res.status(400).json({ message: 'Category already exists' });
     }
     
     const newCategory = new Category({
@@ -103,108 +64,126 @@ router.post('/', auth, async (req, res) => {
     });
     
     await newCategory.save();
-    
-    console.log('✅ Category added:', newCategory.name);
-    
     res.status(201).json(newCategory);
-    
   } catch (err) {
     console.error('❌ Error adding category:', err);
-    res.status(500).json({ 
-      message: 'Server error', 
-      error: err.message 
-    });
+    res.status(500).json({ message: 'Server error', error: err.message });
   }
 });
 
-// UPDATE category (toggle active/inactive)
+// PUT - Full update (replace entire category)
 router.put('/:id', auth, async (req, res) => {
   try {
-    console.log('🔄 UPDATE category - User ID:', req.userId);
-    
-    // Check if user is admin
     const user = await User.findById(req.userId);
-    
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
-    }
-    
+    if (!user) return res.status(404).json({ message: 'User not found' });
     if (user.role !== 'admin') {
-      console.log('❌ User is not admin. Role:', user.role);
-      return res.status(403).json({ 
-        message: 'Admin access required',
-        userRole: user.role 
-      });
+      return res.status(403).json({ message: 'Admin access required' });
     }
     
     const { id } = req.params;
-    const { active } = req.body;
+    const { name, active } = req.body;
+    
+    // Build update object - FIXED: No TypeScript syntax
+    const updateData = {};
+    
+    if (name !== undefined) {
+      // Check if name already exists (excluding current category)
+      const existingCategory = await Category.findOne({ 
+        name: { $regex: new RegExp('^' + name.trim() + '$', 'i') },
+        _id: { $ne: id }
+      });
+      if (existingCategory) {
+        return res.status(400).json({ message: 'Category name already exists' });
+      }
+      updateData.name = name.trim();
+    }
+    
+    if (active !== undefined) {
+      updateData.active = active;
+    }
     
     const updatedCategory = await Category.findByIdAndUpdate(
       id,
-      { active: active !== undefined ? active : true },
-      { new: true }
+      updateData,
+      { new: true, runValidators: true }
     );
     
     if (!updatedCategory) {
       return res.status(404).json({ message: 'Category not found' });
     }
     
-    console.log('✅ Category updated:', updatedCategory.name, 'Active:', updatedCategory.active);
-    
     res.json(updatedCategory);
-    
   } catch (err) {
     console.error('❌ Error updating category:', err);
-    res.status(500).json({ 
-      message: 'Server error', 
-      error: err.message 
-    });
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
+
+// PATCH - Partial update (update specific fields)
+router.patch('/:id', auth, async (req, res) => {
+  try {
+    const user = await User.findById(req.userId);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    if (user.role !== 'admin') {
+      return res.status(403).json({ message: 'Admin access required' });
+    }
+    
+    const { id } = req.params;
+    const updates = req.body;
+    
+    // Validate name uniqueness if updating name
+    if (updates.name) {
+      const existingCategory = await Category.findOne({ 
+        name: { $regex: new RegExp('^' + updates.name.trim() + '$', 'i') },
+        _id: { $ne: id }
+      });
+      if (existingCategory) {
+        return res.status(400).json({ message: 'Category name already exists' });
+      }
+      updates.name = updates.name.trim();
+    }
+    
+    const updatedCategory = await Category.findByIdAndUpdate(
+      id,
+      { $set: updates },
+      { new: true, runValidators: true }
+    );
+    
+    if (!updatedCategory) {
+      return res.status(404).json({ message: 'Category not found' });
+    }
+    
+    res.json(updatedCategory);
+  } catch (err) {
+    console.error('❌ Error patching category:', err);
+    res.status(500).json({ message: 'Server error', error: err.message });
   }
 });
 
 // DELETE category
 router.delete('/:id', auth, async (req, res) => {
   try {
-    console.log('🗑️ DELETE category - User ID:', req.userId);
-    
-    // Check if user is admin
     const user = await User.findById(req.userId);
-    
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
-    }
-    
+    if (!user) return res.status(404).json({ message: 'User not found' });
     if (user.role !== 'admin') {
-      console.log('❌ User is not admin. Role:', user.role);
-      return res.status(403).json({ 
-        message: 'Admin access required',
-        userRole: user.role 
-      });
+      return res.status(403).json({ message: 'Admin access required' });
     }
     
     const { id } = req.params;
-    
     const deletedCategory = await Category.findByIdAndDelete(id);
     
     if (!deletedCategory) {
       return res.status(404).json({ message: 'Category not found' });
     }
     
-    console.log('✅ Category deleted:', deletedCategory.name);
-    
     res.json({ 
       success: true,
       message: 'Category deleted successfully',
       category: deletedCategory 
     });
-    
   } catch (err) {
     console.error('❌ Error deleting category:', err);
-    res.status(500).json({ 
-      message: 'Server error', 
-      error: err.message 
-    });
+    res.status(500).json({ message: 'Server error', error: err.message });
   }
 });
 

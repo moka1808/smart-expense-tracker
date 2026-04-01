@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
+import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({
   providedIn: 'root'
@@ -9,11 +10,15 @@ import { Observable, tap } from 'rxjs';
 export class AuthService {
   private api = 'http://localhost:5000/api/auth';
   private usersApi = 'http://localhost:5000/api/users';
+  private isBrowser: boolean;
 
   constructor(
-    public http: HttpClient, // Changed to PUBLIC
-    private router: Router
-  ) {}
+    public http: HttpClient,
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+  }
 
   // ========== LOGIN & OTP ==========
   
@@ -34,25 +39,27 @@ export class AuthService {
           console.log('✅ OTP Verification SUCCESS - All conditions met');
           console.log('👤 User role:', res.user.role);
           
-          // 1. Save to localStorage
-          localStorage.setItem('token', res.token);
-          localStorage.setItem('currentUser', JSON.stringify(res.user));
+          // 1. Save to localStorage (only in browser)
+          if (this.isBrowser) {
+            localStorage.setItem('token', res.token);
+            localStorage.setItem('currentUser', JSON.stringify(res.user));
+            
+            console.log('💾 Saved to localStorage:');
+            console.log('- Token:', res.token.substring(0, 30) + '...');
+            console.log('- User:', res.user.name, res.user.email, 'Role:', res.user.role);
+            
+            // 2. Verify storage
+            const savedToken = localStorage.getItem('token');
+            const savedUser = localStorage.getItem('currentUser');
+            console.log('🔍 localStorage verification:');
+            console.log('- Token exists:', !!savedToken);
+            console.log('- User exists:', !!savedUser);
+            
+            // 3. Clear any old data
+            sessionStorage.clear();
+          }
           
-          console.log('💾 Saved to localStorage:');
-          console.log('- Token:', res.token.substring(0, 30) + '...');
-          console.log('- User:', res.user.name, res.user.email, 'Role:', res.user.role);
-          
-          // 2. Verify storage
-          const savedToken = localStorage.getItem('token');
-          const savedUser = localStorage.getItem('currentUser');
-          console.log('🔍 localStorage verification:');
-          console.log('- Token exists:', !!savedToken);
-          console.log('- User exists:', !!savedUser);
-          
-          // 3. Clear any old data
-          sessionStorage.clear();
-          
-          // 4. NAVIGATE BASED ON USER ROLE - 🔥 FIXED THIS
+          // 4. NAVIGATE BASED ON USER ROLE
           console.log('🔄 Checking user role for navigation...');
           setTimeout(() => {
             const targetRoute = res.user.role === 'admin' ? '/admin' : '/user';
@@ -128,6 +135,10 @@ export class AuthService {
   // ========== AUTH CHECK ==========
   
   isAuthenticated(): boolean {
+    if (!this.isBrowser) {
+      return false;
+    }
+    
     const token = localStorage.getItem('token');
     const user = localStorage.getItem('currentUser');
     
@@ -152,6 +163,10 @@ export class AuthService {
   // ========== HELPERS ==========
   
   getAuthHeaders(): HttpHeaders {
+    if (!this.isBrowser) {
+      return new HttpHeaders({ 'Content-Type': 'application/json' });
+    }
+    
     const token = localStorage.getItem('token');
     
     if (!token || token === 'null' || token === 'undefined') {
@@ -166,11 +181,17 @@ export class AuthService {
 
   logout(): void {
     console.log('🔓 Logging out...');
-    localStorage.clear();
+    if (this.isBrowser) {
+      localStorage.clear();
+    }
     this.router.navigate(['/login']);
   }
 
   getCurrentUser(): any {
+    if (!this.isBrowser) {
+      return null;
+    }
+    
     try {
       const userStr = localStorage.getItem('currentUser');
       const user = userStr ? JSON.parse(userStr) : null;
@@ -185,6 +206,10 @@ export class AuthService {
   }
 
   getToken(): string | null {
+    if (!this.isBrowser) {
+      return null;
+    }
+    
     const token = localStorage.getItem('token');
     return token && token !== 'null' && token !== 'undefined' ? token : null;
   }

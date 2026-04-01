@@ -1,4 +1,3 @@
-<!-- src/app/admin/admin-category/admin-category.component.html -->
 <div class="categories-container">
   <!-- Header -->
   <header class="categories-header">
@@ -26,7 +25,7 @@
     <div class="page-header">
       <div class="header-info">
         <h1><i class="fas fa-tags"></i> Manage Categories</h1>
-        <p>Add, edit, and manage expense categories for your application</p>
+        <p>Add, edit, and manage expense categories (POST, PUT, PATCH, DELETE)</p>
       </div>
       <div class="header-stats">
         <div class="stat-badge">
@@ -34,17 +33,21 @@
           <span>Total: {{ categories.length }}</span>
         </div>
         <div class="stat-badge">
-          <i class="fas fa-toggle-on"></i>
+          <i class="fas fa-check-circle"></i>
           <span>Active: {{ getActiveCount() }}</span>
+        </div>
+        <div class="stat-badge">
+          <i class="fas fa-ban"></i>
+          <span>Inactive: {{ getInactiveCount() }}</span>
         </div>
       </div>
     </div>
 
-    <!-- Add Category Card -->
+    <!-- Add Category Card (POST) -->
     <div class="add-category-card">
       <div class="card-header">
-        <h3><i class="fas fa-plus-circle"></i> Add New Category</h3>
-        <p>Create a new expense category for users</p>
+        <h3><i class="fas fa-plus-circle"></i> Add New Category (POST)</h3>
+        <p>Create a new expense category using HTTP POST method</p>
       </div>
       
       <div class="category-form">
@@ -59,7 +62,7 @@
               (keyup.enter)="addCategory()"
             />
           </div>
-          <button class="add-btn" (click)="addCategory()">
+          <button class="add-btn" (click)="addCategory()" [disabled]="isLoading">
             <i class="fas fa-plus"></i> Add Category
           </button>
         </div>
@@ -67,7 +70,39 @@
       </div>
     </div>
 
-    <!-- Success/Error Messages -->
+    <!-- Edit Category Modal (PUT) -->
+    <div class="modal" *ngIf="editMode" (click)="cancelEdit()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3><i class="fas fa-edit"></i> Edit Category (PUT)</h3>
+          <button class="close-modal" (click)="cancelEdit()">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Category Name</label>
+            <input type="text" [(ngModel)]="editCategoryName" placeholder="Enter category name" />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <div class="toggle-switch">
+              <input type="checkbox" id="activeToggle" [(ngModel)]="editCategoryActive" />
+              <label for="activeToggle" class="toggle-label">
+                <span class="toggle-text">{{ editCategoryActive ? 'Active' : 'Inactive' }}</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="cancel-btn" (click)="cancelEdit()">Cancel</button>
+          <button class="save-btn" (click)="updateCategory()" [disabled]="isLoading">
+            <i class="fas fa-save"></i> Update (PUT)
+          </button>
+        </div>
+        <small class="method-note">Full update using HTTP PUT method - replaces entire category</small>
+      </div>
+    </div>
+
+    <!-- Messages -->
     <div *ngIf="successMessage" class="alert alert-success">
       <i class="fas fa-check-circle"></i> {{ successMessage }}
       <button (click)="clearMessages()" class="close-btn">×</button>
@@ -89,7 +124,7 @@
       <div class="table-header">
         <div class="table-title">
           <h3><i class="fas fa-list"></i> All Categories</h3>
-          <p>Manage existing expense categories</p>
+          <p>Manage existing expense categories (PUT, PATCH, DELETE)</p>
         </div>
         <div class="table-actions">
           <button class="refresh-btn" (click)="loadCategories()">
@@ -102,67 +137,65 @@
         <table class="categories-table">
           <thead>
             <tr>
-              <th>
-                <i class="fas fa-tag"></i> Category Name
-              </th>
-              <th>
-                <i class="fas fa-chart-pie"></i> Status
-              </th>
-              <th>
-                <i class="fas fa-calendar"></i> Created
-              </th>
-              <th>
-                <i class="fas fa-cogs"></i> Actions
-              </th>
+              <th>Icon</th>
+              <th>Category Name</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Actions</th>
             </tr>
           </thead>
-
           <tbody>
             <tr *ngFor="let c of categories" class="category-row">
-              <td class="category-name">
-                <div class="category-icon">
-                  <i class="fas" [ngClass]="getCategoryIcon(c.name)"></i>
-                </div>
-                <div class="category-details">
-                  <span class="name">{{ c.name }}</span>
-                  <span class="slug">ID: {{ c._id?.substring(0, 8) || 'N/A' }}</span>
-                </div>
+              <td class="icon-cell">
+                <i class="fas" [ngClass]="getCategoryIcon(c.name)"></i>
               </td>
-              <td>
+              <td class="name-cell">
+                <span class="category-name">{{ c.name }}</span>
+                <small class="category-id">ID: {{ c._id?.substring(0, 8) || 'N/A' }}</small>
+              </td>
+              <td class="status-cell">
                 <span class="status-badge" [ngClass]="c.active ? 'active' : 'inactive'">
                   <i class="fas fa-circle"></i>
-                  {{ c.active ? 'Active' : 'Disabled' }}
+                  {{ c.active ? 'Active' : 'Inactive' }}
                 </span>
               </td>
-              <td class="category-date">
-                <i class="far fa-calendar"></i>
-                {{ c.createdAt ? (c.createdAt | date:'mediumDate') : 'N/A' }}
+              <td class="date-cell">
+                {{ c.createdAt ? (c.createdAt | date:'dd MMM yyyy') : 'N/A' }}
               </td>
-              <td class="action-buttons">
+              <td class="actions-cell">
+                <!-- PATCH - Toggle Status -->
                 <button class="action-btn toggle-btn" 
-                        [ngClass]="c.active ? 'active-btn' : 'inactive-btn'"
-                        (click)="toggle(c)"
-                        [title]="c.active ? 'Disable Category' : 'Enable Category'">
+                        [ngClass]="c.active ? 'active' : 'inactive'"
+                        (click)="toggleStatus(c)"
+                        title="Toggle Status (PATCH)">
                   <i class="fas" [ngClass]="c.active ? 'fa-toggle-on' : 'fa-toggle-off'"></i>
                   {{ c.active ? 'Disable' : 'Enable' }}
                 </button>
                 
+                <!-- PUT - Edit Full Category -->
+                <button class="action-btn edit-btn" 
+                        (click)="openEditModal(c)"
+                        title="Edit Category (PUT)">
+                  <i class="fas fa-edit"></i>
+                  Edit
+                </button>
+                
+                <!-- DELETE - Remove Category -->
                 <button class="action-btn delete-btn" 
-                        (click)="delete(c._id)"
-                        title="Delete Category">
+                        (click)="deleteCategory(c._id)"
+                        title="Delete Category (DELETE)">
                   <i class="fas fa-trash"></i>
                   Delete
                 </button>
               </td>
             </tr>
 
-            <!-- Empty State -->
             <tr *ngIf="categories.length === 0" class="empty-row">
-              <td colspan="4">
+              <td colspan="5">
                 <div class="empty-state">
                   <i class="fas fa-tags"></i>
                   <h3>No Categories Found</h3>
-                  <p>Add your first category using the form above.</p>
+                  <p>Add your first category using the POST form above.</p>
                 </div>
               </td>
             </tr>
@@ -170,58 +203,52 @@
         </table>
       </div>
 
-      <!-- Table Footer -->
       <div class="table-footer">
         <div class="footer-info">
           Showing {{ categories.length }} categories
         </div>
-        <div class="pagination">
-          <button class="pagination-btn" disabled>
-            <i class="fas fa-chevron-left"></i>
-          </button>
-          <span class="page-info">Page 1 of 1</span>
-          <button class="pagination-btn">
-            <i class="fas fa-chevron-right"></i>
-          </button>
+        <div class="http-methods">
+          <span class="method-badge post">POST</span>
+          <span class="method-badge put">PUT</span>
+          <span class="method-badge patch">PATCH</span>
+          <span class="method-badge delete">DELETE</span>
         </div>
       </div>
     </div>
 
-    <!-- Category Guidelines -->
-    <div class="guidelines-card">
+    <!-- HTTP Methods Info -->
+    <div class="methods-card">
       <div class="card-header">
-        <h3><i class="fas fa-lightbulb"></i> Best Practices</h3>
+        <h3><i class="fas fa-code"></i> HTTP Methods Used</h3>
       </div>
-      <div class="guidelines-list">
-        <div class="guideline-item">
-          <i class="fas fa-check-circle"></i>
-          <span>Use clear, descriptive names (e.g., "Dining Out" instead of "Food")</span>
+      <div class="methods-list">
+        <div class="method-item">
+          <span class="method-badge post">POST</span>
+          <span>Create new category</span>
+          <code>/api/categories</code>
         </div>
-        <div class="guideline-item">
-          <i class="fas fa-check-circle"></i>
-          <span>Keep categories broad enough to cover multiple related expenses</span>
+        <div class="method-item">
+          <span class="method-badge put">PUT</span>
+          <span>Full update (edit all fields)</span>
+          <code>/api/categories/:id</code>
         </div>
-        <div class="guideline-item">
-          <i class="fas fa-check-circle"></i>
-          <span>Disable instead of delete if a category is no longer needed</span>
+        <div class="method-item">
+          <span class="method-badge patch">PATCH</span>
+          <span>Partial update (toggle status, edit name)</span>
+          <code>/api/categories/:id</code>
         </div>
-        <div class="guideline-item">
-          <i class="fas fa-check-circle"></i>
-          <span>Regularly review and update categories based on user feedback</span>
+        <div class="method-item">
+          <span class="method-badge delete">DELETE</span>
+          <span>Remove category</span>
+          <code>/api/categories/:id</code>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- Footer -->
   <footer class="categories-footer">
     <div class="footer-content">
-      <p>© 2023 MoneyWise Category Management System</p>
-      <div class="footer-links">
-        <a href="#"><i class="fas fa-shield-alt"></i> Privacy</a>
-        <a href="#"><i class="fas fa-file-contract"></i> Terms</a>
-        <a href="#"><i class="fas fa-question-circle"></i> Help</a>
-      </div>
+      <p>© 2023 MoneyWise Category Management System | REST API with POST, PUT, PATCH, DELETE</p>
     </div>
   </footer>
 </div>

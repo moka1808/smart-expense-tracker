@@ -1,18 +1,27 @@
-// src/app/admin.guard.ts
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
+import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AdminGuard {
+  private isBrowser: boolean;
+
   constructor(
     private authService: AuthService,
-    private router: Router
-  ) {}
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+  }
 
   canActivate(): boolean {
+    if (!this.isBrowser) {
+      return false;
+    }
+    
     const token = localStorage.getItem('token');
     const userStr = localStorage.getItem('currentUser');
     

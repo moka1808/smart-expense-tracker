@@ -1,11 +1,13 @@
-import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, Inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 
-import { ExpenseService } from './expense.service';
 import { CategoryService } from '../services/category.service';
-import { IncomeService } from '../services/income.service'; // Add this import
+import { IncomeService } from '../services/income.service';
+import { VoiceAIService, VoiceParsedExpense } from '../services/voice-ai.service';
+import { ExpenseService } from './expense.service';
 import { MonthlyIncomeService } from './monthly-income.service';
 
 @Component({
@@ -15,7 +17,7 @@ import { MonthlyIncomeService } from './monthly-income.service';
   templateUrl: './expense.component.html',
   styleUrls: ['./expense.component.css']
 })
-export class ExpenseComponent implements OnInit {
+export class ExpenseComponent implements OnInit, OnDestroy {
   isBrowser = false;
   user: any = {};
   expenses: any[] = [];
@@ -24,6 +26,19 @@ export class ExpenseComponent implements OnInit {
   editIndex: number | null = null;
   categories: any[] = [];
 
+  // Voice AI properties
+  isListening = false;
+  voiceSupported = true;
+  voiceError = '';
+  showExamples = false;
+  voiceConfidence = 0;
+  voiceFilled = {
+    title: false,
+    amount: false,
+    category: false,
+    date: false
+  };
+
   expense = {
     title: '',
     amount: '',
@@ -31,11 +46,16 @@ export class ExpenseComponent implements OnInit {
     date: ''
   };
 
+  private voiceSubscription!: Subscription;
+  private errorSubscription!: Subscription;
+  private listeningSubscription!: Subscription;
+
   constructor(
     private expenseService: ExpenseService,
     private categoryService: CategoryService,
     private monthlyIncomeService: MonthlyIncomeService,
-    private incomeService: IncomeService, // Add this
+    private incomeService: IncomeService,
+    private voiceAIService: VoiceAIService,
     private router: Router,
     @Inject(PLATFORM_ID) platformId: Object
   ) {
@@ -51,12 +71,126 @@ export class ExpenseComponent implements OnInit {
       this.router.navigate(['/login']);
       return;
     }
+
+    // Check if browser supports voice recognition
+    this.voiceSupported = !!(window as any).SpeechRecognition || 
+                         !!(window as any).webkitSpeechRecognition;
   }
 
   ngOnInit(): void {
     this.loadCategories();
     this.loadExpenses();
     this.checkMonthlyIncome();
+    this.initVoiceAI();
+  }
+
+  ngOnDestroy(): void {
+    if (this.voiceSubscription) {
+      this.voiceSubscription.unsubscribe();
+    }
+    if (this.errorSubscription) {
+      this.errorSubscription.unsubscribe();
+    }
+    if (this.listeningSubscription) {
+      this.listeningSubscription.unsubscribe();
+    }
+    if (this.isListening) {
+      this.voiceAIService.stopListening();
+    }
+  }
+
+  initVoiceAI(): void {
+    this.voiceSubscription = this.voiceAIService.onCommand().subscribe({
+      next: (parsed: VoiceParsedExpense) => {
+        console.log('✅ Voice parsed:', parsed);
+        this.applyVoiceToForm(parsed);
+      }
+    });
+
+    this.errorSubscription = this.voiceAIService.onError().subscribe({
+      next: (error: string) => {
+        this.voiceError = error;
+        setTimeout(() => this.voiceError = '', 3000);
+      }
+    });
+
+    this.listeningSubscription = this.voiceAIService.onListeningState().subscribe({
+      next: (listening: boolean) => {
+        this.isListening = listening;
+      }
+    });
+  }
+
+  toggleVoiceRecognition(): void {
+    if (this.isListening) {
+      this.voiceAIService.stopListening();
+      this.showExamples = false;
+    } else {
+      this.voiceAIService.startListening();
+      this.showExamples = true;
+      setTimeout(() => this.showExamples = false, 5000);
+    }
+  }
+
+  applyVoiceToForm(parsed: VoiceParsedExpense): void {
+    this.voiceFilled = {
+      title: false,
+      amount: false,
+      category: false,
+      date: false
+    };
+
+    this.voiceConfidence = Math.round(parsed.confidence);
+
+    if (parsed.title && parsed.title.trim()) {
+      this.expense.title = parsed.title;
+      this.voiceFilled.title = true;
+      this.highlightField('title-input');
+    }
+
+    if (parsed.amount > 0) {
+      this.expense.amount = parsed.amount.toString();
+      this.voiceFilled.amount = true;
+      this.highlightField('amount-input');
+    }
+
+    if (parsed.category && this.categories.length > 0) {
+      const matchedCategoryId = this.voiceAIService.matchCategoryWithUserCategories(parsed.category, this.categories);
+      if (matchedCategoryId) {
+        this.expense.category = matchedCategoryId;
+        this.voiceFilled.category = true;
+        this.highlightField('category-select');
+      }
+    }
+
+    if (parsed.dateString) {
+      this.expense.date = parsed.dateString;
+      this.voiceFilled.date = true;
+      this.highlightField('date-input');
+    }
+
+    if (parsed.confidence > 80 && 
+        this.expense.title && 
+        this.expense.amount && 
+        this.expense.category && 
+        this.expense.date) {
+      
+      setTimeout(() => {
+        if (confirm(`🎯 AI detected expense with ${this.voiceConfidence}% confidence!\n\nTitle: ${this.expense.title}\nAmount: ₹${this.expense.amount}\nDate: ${this.expense.date}\n\nSave this expense?`)) {
+          this.saveExpense();
+        }
+      }, 500);
+    }
+  }
+
+  highlightField(fieldId: string): void {
+    const element = document.getElementById(fieldId);
+    if (element) {
+      element.classList.add('voice-highlight');
+      setTimeout(() => {
+        element.classList.remove('voice-highlight');
+      }, 1000);
+    }
   }
 
   loadCategories(): void {
@@ -64,25 +198,61 @@ export class ExpenseComponent implements OnInit {
     
     this.categoryService.getActiveCategories().subscribe({
       next: (res: any) => {
-        this.categories = res || [];
-        console.log('✅ Categories loaded:', this.categories.length);
+        // Check if we got categories from API
+        if (res && res.length > 0) {
+          this.categories = res;
+          console.log('✅ Categories loaded from API:', this.categories.length);
+          console.log('📋 Categories:', this.categories.map(c => c.name));
+        } else {
+          // Use fallback categories
+          this.setFallbackCategories();
+          console.log('⚠️ No categories from API, using fallback');
+        }
+        
+        // Force change detection
+        this.categories = [...this.categories];
       },
       error: (err: any) => {
         console.error('❌ Category load error:', err);
+        console.error('Status:', err.status);
+        console.error('Message:', err.message);
+        
+        // Show error message
+        this.voiceError = 'Failed to load categories. Using default categories.';
+        setTimeout(() => this.voiceError = '', 4000);
+        
+        // Set fallback categories
+        this.setFallbackCategories();
       }
     });
   }
 
+  // Fallback categories in case API fails
+  private setFallbackCategories(): void {
+    this.categories = [
+      { _id: '1', name: 'Food' },
+      { _id: '2', name: 'Entertainment' },
+      { _id: '3', name: 'Shopping' },
+      { _id: '4', name: 'Travel' },
+      { _id: '5', name: 'Transportation' },
+      { _id: '6', name: 'Bills' },
+      { _id: '7', name: 'Healthcare' },
+      { _id: '8', name: 'Education' },
+      { _id: '9', name: 'Rent' },
+      { _id: '10', name: 'Personal Care' },
+      { _id: '11', name: 'Pets' },
+      { _id: '12', name: 'Miscellaneous' }
+    ];
+    console.log('📋 Using fallback categories:', this.categories.length);
+  }
+
   checkMonthlyIncome(): void {
     console.log('🔍 Checking monthly income...');
-    // Your existing code...
   }
 
   saveIncome(): void {
-    // Save to localStorage
     localStorage.setItem('income', String(this.income));
     
-    // Save to backend with month information
     const currentDate = new Date();
     const currentMonth = currentDate.getMonth() + 1;
     const currentYear = currentDate.getFullYear();
@@ -97,11 +267,8 @@ export class ExpenseComponent implements OnInit {
     this.incomeService.setMonthlyIncome(incomeData).subscribe({
       next: (res) => {
         console.log('✅ Income saved to backend:', res);
-        
-        // Also save month-specific to localStorage as backup
         const incomeKey = `income-${currentYear}-${currentMonth}`;
         localStorage.setItem(incomeKey, String(this.income));
-        
         alert(`✅ Income of ₹${this.income} saved for ${currentDate.toLocaleString('default', { month: 'long' })} ${currentYear}`);
       },
       error: (err) => {
@@ -127,20 +294,15 @@ export class ExpenseComponent implements OnInit {
       next: (res: any) => {
         console.log('✅ Expenses loaded:', res);
         
-        // Process each expense to extract category name
         this.expenses = res.map((expense: any) => {
           let categoryName = '';
           let categoryId = '';
           
-          // Check if category is populated by backend
           if (expense.category && typeof expense.category === 'object' && expense.category.name) {
-            // Backend populated with category object
             categoryName = expense.category.name;
             categoryId = expense.category._id;
           } else if (expense.category && typeof expense.category === 'string') {
-            // Category is just an ID string
             categoryId = expense.category;
-            // Find category name from local categories array
             const found = this.categories.find(c => c._id === expense.category);
             categoryName = found ? found.name : expense.category;
           } else {
@@ -148,7 +310,6 @@ export class ExpenseComponent implements OnInit {
             categoryId = expense.category || '';
           }
           
-          // Return enhanced expense object
           return {
             ...expense,
             categoryName: categoryName,
@@ -245,6 +406,13 @@ export class ExpenseComponent implements OnInit {
     };
     this.isEdit = false;
     this.editIndex = null;
+    this.voiceConfidence = 0;
+    this.voiceFilled = {
+      title: false,
+      amount: false,
+      category: false,
+      date: false
+    };
   }
 
   back(): void {

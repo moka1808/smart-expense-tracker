@@ -7,7 +7,6 @@ module.exports = function(req, res, next) {
     const authHeader = req.header('Authorization');
     
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      console.log('❌ No Bearer token found in header');
       return res.status(401).json({ 
         message: 'Authentication required. No token provided.' 
       });
@@ -15,21 +14,18 @@ module.exports = function(req, res, next) {
     
     const token = authHeader.replace('Bearer ', '');
     
-    console.log('🔐 Token received:', token.substring(0, 30) + '...');
-    
-    // Verify token - USE CORRECT SECRET KEY
+    // Verify token
     const decoded = jwt.verify(
       token, 
-      'your-super-secret-key-change-this-in-production' // Make sure this matches auth.routes.js
+      'your-super-secret-key-change-this-in-production'
     );
     
     // Add user ID to request
     req.userId = decoded.userId;
-    console.log('✅ Token verified for user:', decoded.userId);
     
     next();
   } catch (error) {
-    console.error('❌ Auth middleware error:', error.message);
+    console.error('❌ Auth error:', error.message);
     
     if (error.name === 'JsonWebTokenError') {
       return res.status(401).json({ 

@@ -1,14 +1,13 @@
-// src/app/admin/admin-category/admin-category.component.ts
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CategoryService } from '../services/category.service';
 
 @Component({
   selector: 'app-admin-category',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './admin-category.component.html',
   styleUrls: ['./admin-category.component.css']
 })
@@ -20,6 +19,12 @@ export class AdminCategoryComponent implements OnInit {
   errorMessage = '';
   successMessage = '';
   currentUser: any = null;
+  
+  // Edit mode properties for PUT
+  editMode = false;
+  editCategoryId = '';
+  editCategoryName = '';
+  editCategoryActive = false;
 
   constructor(
     private categoryService: CategoryService,
@@ -55,13 +60,10 @@ export class AdminCategoryComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
     
-    console.log('🔄 Loading categories...');
-    
     this.categoryService.getAll().subscribe({
       next: (res) => {
         this.categories = res || [];
         this.isLoading = false;
-        console.log('✅ Categories loaded:', this.categories.length);
       },
       error: (err) => {
         console.error('❌ Error loading categories:', err);
@@ -71,6 +73,7 @@ export class AdminCategoryComponent implements OnInit {
     });
   }
 
+  // POST - Add new category
   addCategory() {
     if (!this.newCategory.trim()) {
       this.errorMessage = 'Please enter a category name';
@@ -84,7 +87,7 @@ export class AdminCategoryComponent implements OnInit {
     this.categoryService.add({ name: this.newCategory }).subscribe({
       next: () => {
         this.newCategory = '';
-        this.successMessage = 'Category added successfully!';
+        this.successMessage = '✅ Category added successfully! (POST)';
         this.loadCategories();
       },
       error: (err) => {
@@ -95,26 +98,65 @@ export class AdminCategoryComponent implements OnInit {
     });
   }
 
-  // ✅ THIS METHOD NAME MUST BE "toggle" to match HTML (click)="toggle(c)"
-  toggle(c: any) {
-    this.errorMessage = '';
-    this.successMessage = '';
-    
-    this.categoryService.toggle(c._id, !c.active)
-      .subscribe({
-        next: () => {
-          this.successMessage = `Category ${!c.active ? 'activated' : 'deactivated'} successfully`;
-          this.loadCategories();
-        },
-        error: (err) => {
-          console.error('Error toggling category:', err);
-          this.errorMessage = 'Failed to update category status';
-        }
-      });
+  // PUT - Open edit modal
+  openEditModal(category: any) {
+    this.editMode = true;
+    this.editCategoryId = category._id;
+    this.editCategoryName = category.name;
+    this.editCategoryActive = category.active;
   }
 
-  // ✅ THIS METHOD NAME MUST BE "delete" to match HTML (click)="delete(c._id)"
-  delete(id: string) {
+  // PUT - Execute full update
+  updateCategory() {
+    if (!this.editCategoryName.trim()) {
+      this.errorMessage = 'Please enter a category name';
+      return;
+    }
+
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    const updateData = {
+      name: this.editCategoryName,
+      active: this.editCategoryActive
+    };
+
+    this.categoryService.update(this.editCategoryId, updateData).subscribe({
+      next: () => {
+        this.cancelEdit();
+        this.successMessage = '✅ Category updated successfully! (PUT)';
+        this.loadCategories();
+      },
+      error: (err) => {
+        console.error('Error updating category:', err);
+        this.errorMessage = err.error?.message || 'Failed to update category';
+        this.isLoading = false;
+      }
+    });
+  }
+
+  // PATCH - Toggle status
+  toggleStatus(category: any) {
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.categoryService.patch(category._id, { active: !category.active }).subscribe({
+      next: () => {
+        this.successMessage = `✅ Category ${!category.active ? 'activated' : 'deactivated'} successfully! (PATCH)`;
+        this.loadCategories();
+      },
+      error: (err) => {
+        console.error('Error toggling category:', err);
+        this.errorMessage = err.error?.message || 'Failed to update category status';
+        this.isLoading = false;
+      }
+    });
+  }
+
+  // DELETE - Remove category
+  deleteCategory(id: string) {
     const category = this.categories.find(c => c._id === id);
     const name = category?.name || 'this category';
     
@@ -125,23 +167,33 @@ export class AdminCategoryComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
 
-    this.categoryService.delete(id)
-      .subscribe({
-        next: () => {
-          this.successMessage = 'Category deleted successfully';
-          this.loadCategories();
-        },
-        error: (err) => {
-          console.error('Error deleting category:', err);
-          this.errorMessage = err.error?.message || 'Failed to delete category';
-        }
-      });
+    this.categoryService.delete(id).subscribe({
+      next: () => {
+        this.successMessage = '✅ Category deleted successfully! (DELETE)';
+        this.loadCategories();
+      },
+      error: (err) => {
+        console.error('Error deleting category:', err);
+        this.errorMessage = err.error?.message || 'Failed to delete category';
+      }
+    });
   }
 
-  // ✅ HELPER METHODS
-  
+  // Cancel edit mode
+  cancelEdit() {
+    this.editMode = false;
+    this.editCategoryId = '';
+    this.editCategoryName = '';
+    this.editCategoryActive = false;
+  }
+
+  // Helper Methods
   getActiveCount(): number {
     return this.categories.filter(cat => cat.active).length;
+  }
+
+  getInactiveCount(): number {
+    return this.categories.filter(cat => !cat.active).length;
   }
 
   getCategoryIcon(categoryName: string): string {
@@ -200,16 +252,10 @@ export class AdminCategoryComponent implements OnInit {
   }
 
   private getErrorMessage(err: any): string {
-    if (err.status === 401) {
-      return 'Unauthorized. Please login again.';
-    } else if (err.status === 403) {
-      return 'Access denied. Admin privileges required.';
-    } else if (err.status === 404) {
-      return 'Categories endpoint not found. Please check backend.';
-    } else if (err.status === 500) {
-      return 'Server error. Please try again later.';
-    } else {
-      return 'Failed to load categories. Please check console for details.';
-    }
+    if (err.status === 401) return 'Unauthorized. Please login again.';
+    if (err.status === 403) return 'Access denied. Admin privileges required.';
+    if (err.status === 404) return 'Categories endpoint not found. Please check backend.';
+    if (err.status === 500) return 'Server error. Please try again later.';
+    return 'Failed to load categories. Please check console for details.';
   }
 }

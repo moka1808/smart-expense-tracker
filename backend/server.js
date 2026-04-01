@@ -22,29 +22,32 @@ const userRoutes = require('./routes/users.routes');
 const expenseRoutes = require('./routes/expenses.routes');
 const categoryRoutes = require('./routes/categories.routes');
 const monthlyIncomeRoutes = require('./routes/monthlyIncomeRoutes');
-const incomeRoutes = require('./routes/income.routes'); // New income routes
+const incomeRoutes = require('./routes/income.routes');
+const adminRoutes = require('./routes/admin.routes');
 const auth = require('./middleware/simpleAuth'); 
 
-// Debug middleware - logs all requests
-app.use((req, res, next) => {
-  console.log(`📥 ${req.method} ${req.path} - Auth: ${req.header('Authorization')?.substring(0, 30) || 'None'}`);
-  next();
-});
+// Debug middleware - COMMENTED OUT to reduce logs
+// app.use((req, res, next) => {
+//   if (req.method !== 'GET' || req.path.includes('error')) {
+//     console.log(`📥 ${req.method} ${req.path}`);
+//   }
+//   next();
+// });
 
 // API Routes
 app.use('/api/auth', authRoutes);
-app.use('/api/users', auth, userRoutes); // Protected
-app.use('/api/expenses', expenseRoutes); // TEMPORARILY UNPROTECTED - remove 'auth'
+app.use('/api/users', auth, userRoutes);
+app.use('/api/expenses', expenseRoutes);
 app.use('/api/categories', auth, categoryRoutes);
 app.use('/api/monthly-income', auth, monthlyIncomeRoutes);
-app.use('/api/income', auth, incomeRoutes); // New income routes
+app.use('/api/income', auth, incomeRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Test route
 app.get('/api/test', (req, res) => {
   res.json({ 
     message: 'API is working', 
-    timestamp: new Date(),
-    auth: req.header('Authorization') ? 'Has auth header' : 'No auth header'
+    timestamp: new Date()
   });
 });
 
@@ -61,5 +64,4 @@ const PORT = 5000;
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`🌐 http://localhost:${PORT}`);
-  console.log('✅ Test the API: http://localhost:5000/api/test');
 });
