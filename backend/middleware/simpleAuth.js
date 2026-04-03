@@ -1,4 +1,4 @@
-// middleware/simpleAuth.js - FIXED VERSION
+// middleware/simpleAuth.js - FIXED VERSION with minimal logs
 const jwt = require('jsonwebtoken');
 
 // IMPORTANT: Make sure this matches your auth.routes.js secret
@@ -17,7 +17,6 @@ module.exports = function(req, res, next) {
     const authHeader = req.header('Authorization');
     
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      console.log('❌ No Bearer token found in header for:', req.path);
       return res.status(401).json({ 
         message: 'Session expired. Please login again.',
         path: req.path
@@ -26,8 +25,6 @@ module.exports = function(req, res, next) {
     
     const token = authHeader.replace('Bearer ', '');
     
-    console.log('🔐 Verifying token for:', req.path);
-    
     // Verify token
     const decoded = jwt.verify(token, JWT_SECRET);
     
@@ -35,7 +32,6 @@ module.exports = function(req, res, next) {
     req.userId = decoded.userId;
     req.userRole = decoded.role || 'user';
     
-    console.log('✅ Token verified - User:', decoded.userId);
     next();
     
   } catch (error) {

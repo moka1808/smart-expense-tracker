@@ -1,0 +1,231 @@
+<div class="ai-analytics-container">
+  <!-- Header -->
+  <div class="page-header">
+    <h1><i class="fas fa-brain"></i> AI Analytics Dashboard</h1>
+    <p>Advanced AI-powered insights for your platform</p>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="ai-spinner"></div>
+    <p>🤖 AI is analyzing your data...</p>
+    <small>This may take a few moments</small>
+  </div>
+
+  <!-- Content -->
+  <div class="ai-content" *ngIf="!isLoading">
+    <!-- Tabs -->
+    <div class="ai-tabs">
+      <button class="tab-btn" [class.active]="selectedTab === 'overview'" (click)="selectedTab = 'overview'">
+        <i class="fas fa-chart-line"></i> Overview
+      </button>
+      <button class="tab-btn" [class.active]="selectedTab === 'fraud'" (click)="selectedTab = 'fraud'">
+        <i class="fas fa-shield-alt"></i> Fraud Detection
+        <span class="badge" *ngIf="fraudAlerts.length">{{ fraudAlerts.length }}</span>
+      </button>
+      <button class="tab-btn" [class.active]="selectedTab === 'forecast'" (click)="selectedTab = 'forecast'">
+        <i class="fas fa-chart-line"></i> Forecast
+      </button>
+      <button class="tab-btn" [class.active]="selectedTab === 'chat'" (click)="selectedTab = 'chat'">
+        <i class="fas fa-comment-dots"></i> AI Assistant
+      </button>
+    </div>
+
+    <!-- Overview Tab -->
+    <div class="tab-content" *ngIf="selectedTab === 'overview'">
+      <!-- User Insights -->
+      <div class="insight-card" *ngIf="userInsights">
+        <h3><i class="fas fa-users"></i> User Behavior Analysis</h3>
+        <div class="insight-grid">
+          <div class="insight-item">
+            <span class="label">Total Users</span>
+            <span class="value">{{ userInsights.totalUsers }}</span>
+            <small>Registered users</small>
+          </div>
+          <div class="insight-item">
+            <span class="label">Power Users</span>
+            <span class="value">{{ userInsights.powerUsers }}</span>
+            <small>High activity users</small>
+          </div>
+          <div class="insight-item">
+            <span class="label">At Risk Users</span>
+            <span class="value text-warning">{{ userInsights.atRiskUsers }}</span>
+            <small>May churn soon</small>
+          </div>
+          <div class="insight-item">
+            <span class="label">Inactive Users</span>
+            <span class="value text-muted">{{ userInsights.inactiveUsers }}</span>
+            <small>No activity >30 days</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="recommendations-card">
+        <h3><i class="fas fa-lightbulb"></i> AI Recommendations</h3>
+        <div class="recommendations-list">
+          <div class="rec-item" *ngFor="let rec of recommendations">
+            <i class="fas" [ngClass]="{
+              'fa-exclamation-triangle text-warning': rec.priority === 'high',
+              'fa-info-circle text-info': rec.priority === 'medium',
+              'fa-check-circle text-success': rec.priority === 'low'
+            }"></i>
+            <div class="rec-content">
+              <h4>{{ rec.title }}</h4>
+              <p>{{ rec.message }}</p>
+              <small>Impact: {{ rec.impact }}</small>
+            </div>
+            <button class="rec-action">Apply</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Anomalies -->
+      <div class="anomalies-card" *ngIf="anomalies.length">
+        <h3><i class="fas fa-exclamation-triangle"></i> Detected Anomalies</h3>
+        <div class="anomalies-list">
+          <div class="anomaly-item" *ngFor="let anomaly of anomalies">
+            <div class="anomaly-icon" [style.background]="getRiskColor(anomaly.risk)">
+              <i class="fas fa-bell"></i>
+            </div>
+            <div class="anomaly-details">
+              <h4>{{ anomaly.type }}</h4>
+              <p>{{ anomaly.description }}</p>
+              <span class="anomaly-date">{{ anomaly.detectedAt | date }}</span>
+            </div>
+            <button class="investigate-btn">Investigate</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fraud Detection Tab -->
+    <div class="tab-content" *ngIf="selectedTab === 'fraud'">
+      <div class="fraud-header">
+        <h2><i class="fas fa-shield-alt"></i> AI Fraud Detection System</h2>
+        <p>Real-time monitoring for suspicious activities</p>
+      </div>
+
+      <div class="fraud-alerts" *ngIf="fraudAlerts.length; else noFraud">
+        <div class="alert-card" *ngFor="let alert of fraudAlerts" [class]="alert.severity">
+          <div class="alert-icon">
+            <i class="fas" [ngClass]="{
+              'fa-bell': alert.severity === 'high',
+              'fa-exclamation-triangle': alert.severity === 'medium',
+              'fa-info-circle': alert.severity === 'low'
+            }"></i>
+          </div>
+          <div class="alert-content">
+            <h4>{{ alert.title }}</h4>
+            <p>{{ alert.description }}</p>
+            <div class="alert-details">
+              <span><i class="fas fa-user"></i> {{ alert.userName || 'User' }}</span>
+              <span><i class="fas fa-money-bill-wave"></i> ₹{{ alert.amount }}</span>
+              <span><i class="fas fa-clock"></i> {{ alert.time }}</span>
+            </div>
+          </div>
+          <button class="action-btn">Review</button>
+        </div>
+      </div>
+      <ng-template #noFraud>
+        <div class="no-fraud">
+          <i class="fas fa-check-circle"></i>
+          <h3>No Fraud Detected</h3>
+          <p>All transactions look normal</p>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Forecast Tab -->
+    <div class="tab-content" *ngIf="selectedTab === 'forecast'">
+      <div class="forecast-card" *ngIf="forecast">
+        <h3><i class="fas fa-chart-line"></i> AI Financial Forecast</h3>
+        
+        <div class="forecast-stats">
+          <div class="forecast-item">
+            <span>Next Month Prediction</span>
+            <strong>₹{{ forecast.nextMonthPrediction | number }}</strong>
+            <small>{{ forecast.confidence }}% confidence</small>
+          </div>
+          <div class="forecast-item">
+            <span>Quarterly Forecast</span>
+            <strong>₹{{ forecast.quarterlyForecast | number }}</strong>
+            <small>{{ forecast.quarterlyGrowth }}% growth expected</small>
+          </div>
+          <div class="forecast-item">
+            <span>Yearly Projection</span>
+            <strong>₹{{ forecast.yearlyProjection | number }}</strong>
+            <small>Based on current trend</small>
+          </div>
+        </div>
+
+        <div class="forecast-insights">
+          <h4>AI Insights</h4>
+          <ul>
+            <li *ngFor="let insight of forecast.insights">
+              <i class="fas fa-chart-line"></i> {{ insight }}
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Chat Assistant Tab - FIXED QUOTES ISSUE -->
+    <div class="tab-content" *ngIf="selectedTab === 'chat'">
+      <div class="chat-assistant">
+        <div class="chat-messages">
+          <div class="welcome-message">
+            <i class="fas fa-robot"></i>
+            <h3>Hello Admin! 👋</h3>
+            <p>Ask me anything about your platform:</p>
+            <div class="example-questions">
+              <!-- FIXED: Using double quotes or escaping single quotes -->
+              <button class="example-btn" (click)="chatQuery = 'Show me users with highest expenses'; askAI()">
+                "Show me users with highest expenses"
+              </button>
+              <button class="example-btn" (click)="chatQuery = 'Who has not logged in this month?'; askAI()">
+                "Who hasn't logged in this month?"
+              </button>
+              <button class="example-btn" (click)="chatQuery = 'What is the average expense per user?'; askAI()">
+                "What's the average expense per user?"
+              </button>
+              <button class="example-btn" (click)="chatQuery = 'How can I improve user engagement?'; askAI()">
+                "How can I improve user engagement?"
+              </button>
+            </div>
+          </div>
+          
+          <div class="chat-history" *ngFor="let chat of chatHistory">
+            <div class="user-message">
+              <i class="fas fa-user"></i>
+              <div class="message-bubble">{{ chat.query }}</div>
+            </div>
+            <div class="ai-message">
+              <i class="fas fa-robot"></i>
+              <div class="message-bubble ai">
+                {{ chat.response }}
+                <div class="timestamp">{{ chat.timestamp | date:'shortTime' }}</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="typing-indicator" *ngIf="isChatLoading">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+        
+        <div class="chat-input">
+          <input 
+            type="text" 
+            [(ngModel)]="chatQuery" 
+            placeholder="Ask AI anything about your platform..."
+            (keyup.enter)="askAI()"
+          />
+          <button (click)="askAI()" [disabled]="!chatQuery.trim()">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

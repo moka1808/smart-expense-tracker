@@ -62,20 +62,60 @@
       </div>
       
       <div class="expense-form-card">
+        <!-- Voice AI Section -->
+        <div class="voice-ai-section">
+          <div class="voice-controls">
+            <button 
+              class="voice-btn" 
+              [class.listening]="isListening"
+              (click)="toggleVoiceRecognition()"
+              [disabled]="!voiceSupported"
+            >
+              <i class="fas fa-microphone"></i>
+              <span class="voice-tooltip">
+                {{ isListening ? 'Listening... Click to stop' : 'Click and speak to add expense' }}
+              </span>
+            </button>
+            
+            <div class="voice-status" *ngIf="isListening">
+              <div class="pulse-ring"></div>
+              <span>🎤 Listening... Speak now</span>
+            </div>
+          </div>
+          
+          <div class="voice-error" *ngIf="voiceError">
+            <i class="fas fa-exclamation-circle"></i> {{ voiceError }}
+            <button class="dismiss-btn" (click)="voiceError = ''">×</button>
+          </div>
+          
+          <div class="voice-examples" *ngIf="showExamples">
+            <p>🎯 Try saying:</p>
+            <ul>
+              <li>"Lunch 500" → Title: Lunch, Amount: 500, Category: Food</li>
+              <li>"Netflix 799 entertainment" → Title: Netflix, Amount: 799</li>
+              <li>"Electricity bill 2000 yesterday" → Date: Yesterday</li>
+              <li>"Movie tickets 800 15th march" → Date: March 15</li>
+            </ul>
+            <small>AI will auto-fill all fields! You can also type manually.</small>
+          </div>
+        </div>
+
         <div class="form-grid">
           <!-- Title -->
-          <div class="form-group">
+          <div class="form-group" [class.voice-filled]="voiceFilled.title">
             <label><i class="fas fa-tag"></i> Title</label>
             <input 
               type="text" 
               [(ngModel)]="expense.title"
               placeholder="Lunch, Groceries, Movie..."
               class="form-input"
+              id="title-input"
             />
+            <span class="voice-badge" *ngIf="voiceFilled.title">🎤</span>
           </div>
 
           <!-- Amount -->
-          <div class="form-group">
+          <div class="form-group" [class.voice-filled]="voiceFilled.amount">
             <label><i class="fas fa-rupee-sign"></i> Amount</label>
             <div class="amount-input-wrapper">
               <span class="currency-symbol">₹</span>
@@ -84,19 +124,22 @@
                 [(ngModel)]="expense.amount"
                 placeholder="0.00"
                 class="form-input amount-input"
+                id="amount-input"
               />
             </div>
+            <span class="voice-badge" *ngIf="voiceFilled.amount">🎤</span>
           </div>
 
-          <!-- Category -->
-          <div class="form-group">
+          <!-- Category - Shows categories from DB -->
+          <div class="form-group" [class.voice-filled]="voiceFilled.category">
             <label><i class="fas fa-layer-group"></i> Category</label>
-            <select [(ngModel)]="expense.category" class="form-select" required>
+            <select [(ngModel)]="expense.category" class="form-select" required id="category-select">
               <option value="">Select Category</option>
               <option *ngFor="let c of categories" [value]="c._id">
                 {{ c.name }}
               </option>
             </select>
+            <span class="voice-badge" *ngIf="voiceFilled.category">🎤</span>
             <div class="category-icons">
               <span *ngFor="let c of categories" 
                     class="category-icon"
@@ -109,17 +152,41 @@
           </div>
 
           <!-- Date -->
-          <div class="form-group">
+          <div class="form-group" [class.voice-filled]="voiceFilled.date">
             <label><i class="fas fa-calendar-alt"></i> Date</label>
             <input 
               type="date" 
               [(ngModel)]="expense.date"
               class="form-input"
+              id="date-input"
             />
+            <span class="voice-badge" *ngIf="voiceFilled.date">🎤</span>
           </div>
         </div>
 
-        <!-- Submit Button -->
+        <!-- Voice Confidence Indicator -->
+        <div class="voice-confidence" *ngIf="voiceConfidence > 0">
+          <div class="confidence-label">
+            <span>AI Confidence</span>
+            <span class="confidence-value">{{ voiceConfidence }}%</span>
+          </div>
+          <div class="confidence-bar">
+            <div class="confidence-fill" 
+                 [style.width.%]="voiceConfidence"
+                 [style.background]="voiceConfidence > 80 ? '#10b981' : (voiceConfidence > 50 ? '#f59e0b' : '#ef4444')">
+            </div>
+          </div>
+        </div>
+
+        <!-- Simple Debug Info - FIXED: No .map() in template -->
+        <div *ngIf="categories.length === 0" style="background: #fee; padding: 10px; margin: 10px 0; border-radius: 5px; color: #c00;">
+          ⚠️ No categories loaded! Check console for errors.
+        </div>
+        <div *ngIf="categories.length > 0" style="background: #e8f5e8; padding: 10px; margin: 10px 0; border-radius: 5px; color: #0a0;">
+          ✅ {{ categories.length }} categories loaded
+        </div>
+
+        <!-- Submit Button - Manual way always works -->
         <div class="form-actions">
           <button class="btn-secondary" *ngIf="isEdit" (click)="resetForm()">
             <i class="fas fa-times"></i> Cancel

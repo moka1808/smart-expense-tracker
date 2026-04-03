@@ -1,0 +1,138 @@
+<div class="expenses-container">
+  <!-- Header -->
+  <div class="page-header">
+    <h1><i class="fas fa-file-invoice-dollar"></i> All User Expenses</h1>
+    <p>View and manage all expenses across all users</p>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="filter-group">
+      <div class="filter-item">
+        <i class="fas fa-search"></i>
+        <input 
+          type="text" 
+          [(ngModel)]="searchTerm" 
+          placeholder="Search by title..."
+          (input)="applyFilters()"
+          class="search-input"
+        />
+      </div>
+      
+      <div class="filter-item">
+        <i class="fas fa-tag"></i>
+        <select [(ngModel)]="selectedCategory" (change)="applyFilters()" class="category-filter">
+          <option value="">All Categories</option>
+          <option *ngFor="let cat of categories" [value]="cat.name">{{ cat.name }}</option>
+        </select>
+      </div>
+      
+      <div class="filter-item">
+        <i class="fas fa-calendar"></i>
+        <input type="date" [(ngModel)]="startDate" (change)="applyFilters()" class="date-filter" placeholder="From" />
+      </div>
+      
+      <div class="filter-item">
+        <i class="fas fa-calendar"></i>
+        <input type="date" [(ngModel)]="endDate" (change)="applyFilters()" class="date-filter" placeholder="To" />
+      </div>
+      
+      <button class="reset-btn" (click)="resetFilters()">
+        <i class="fas fa-redo"></i> Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Summary -->
+  <div class="stats-summary">
+    <div class="stat-box">
+      <div class="stat-icon">
+        <i class="fas fa-receipt"></i>
+      </div>
+      <div class="stat-info">
+        <h4>Total Expenses</h4>
+        <h2>{{ filteredExpenses.length }}</h2>
+      </div>
+    </div>
+    
+    <div class="stat-box">
+      <div class="stat-icon">
+        <i class="fas fa-rupee-sign"></i>
+      </div>
+      <div class="stat-info">
+        <h4>Total Amount</h4>
+        <h2>₹ {{ totalAmount | number:'1.2-2' }}</h2>
+      </div>
+    </div>
+    
+    <div class="stat-box">
+      <div class="stat-icon">
+        <i class="fas fa-chart-line"></i>
+      </div>
+      <div class="stat-info">
+        <h4>Average Expense</h4>
+        <h2>₹ {{ averageAmount | number:'1.2-2' }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading expenses...</p>
+  </div>
+
+  <!-- Expenses Table -->
+  <div class="table-container" *ngIf="!isLoading">
+    <table class="expenses-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Title</th>
+          <th>Amount</th>
+          <th>Category</th>
+          <th>User</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let expense of paginatedExpenses">
+          <td class="date-cell">{{ expense.date | date:'dd MMM yyyy' }}</td>
+          <td class="title-cell">
+            <i class="fas" [ngClass]="getCategoryIcon(expense.category?.name)"></i>
+            {{ expense.title }}
+          </td>
+          <td class="amount-cell">₹ {{ expense.amount | number:'1.2-2' }}</td>
+          <td>
+            <span class="category-badge">{{ expense.category?.name || 'Uncategorized' }}</span>
+          </td>
+          <td class="user-cell">
+            <i class="fas fa-user-circle"></i> {{ expense.userName || expense.userId || 'Unknown' }}
+          </td>
+          <td>
+            <button class="delete-btn" (click)="deleteExpense(expense._id)" title="Delete">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="filteredExpenses.length === 0">
+          <td colspan="6" class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <p>No expenses found</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="filteredExpenses.length > 0">
+      <button (click)="previousPage()" [disabled]="currentPage === 1">
+        <i class="fas fa-chevron-left"></i> Previous
+      </button>
+      <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+      <button (click)="nextPage()" [disabled]="currentPage === totalPages">
+        Next <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>

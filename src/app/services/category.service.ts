@@ -1,4 +1,3 @@
-// src/app/services/category.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -11,81 +10,83 @@ export class CategoryService {
 
   constructor(private http: HttpClient) {}
 
+  private getHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token');
+    return new HttpHeaders({
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    });
+  }
+
+  /* ================= USER METHODS ================= */
+
+  // GET ONLY ACTIVE CATEGORIES (USER SIDE)
+  getActiveCategories(): Observable<any[]> {
+    const token = this.getToken();
+    let headers = new HttpHeaders();
+    if (token) {
+      headers = headers.set('Authorization', `Bearer ${token}`);
+    }
+    return this.http.get<any[]>(`${this.baseUrl}/categories/active`, { headers });
+  }
+
   /* ================= ADMIN METHODS ================= */
 
-  // GET ALL CATEGORIES (ADMIN - shows all)
+  // GET ALL CATEGORIES (ADMIN)
   getAll(): Observable<any[]> {
     const token = this.getToken();
     const headers = new HttpHeaders({
       'Authorization': `Bearer ${token}`
     });
-    
-    console.log('📤 Fetching all categories with token:', token ? 'YES' : 'NO');
-    
-    // ✅ CORRECT ENDPOINT: /categories/admin (not /admin/categories)
     return this.http.get<any[]>(`${this.baseUrl}/categories/admin`, { headers });
   }
 
-  // ADD CATEGORY (ADMIN)
+  // POST - Add new category
   add(data: { name: string }): Observable<any> {
     const token = this.getToken();
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`
     });
-    
-    console.log('📤 Adding category:', data.name);
-    
-    // ✅ CORRECT ENDPOINT: /categories
     return this.http.post<any>(`${this.baseUrl}/categories`, data, { headers });
   }
 
-  // TOGGLE ACTIVE / INACTIVE (ADMIN)
-  toggle(id: string, active: boolean): Observable<any> {
+  // PUT - Full update (replace entire category)
+  update(id: string, data: { name?: string; active?: boolean }): Observable<any> {
     const token = this.getToken();
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`
     });
-    
-    console.log('📤 Toggling category:', id, 'Active:', active);
-    
-    // ✅ CORRECT ENDPOINT: /categories/:id
-    return this.http.put<any>(`${this.baseUrl}/categories/${id}`, { active }, { headers });
+    return this.http.put<any>(`${this.baseUrl}/categories/${id}`, data, { headers });
   }
 
-  // DELETE CATEGORY (ADMIN)
+  // PATCH - Partial update (update specific fields only)
+  patch(id: string, data: any): Observable<any> {
+    const token = this.getToken();
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    });
+    return this.http.patch<any>(`${this.baseUrl}/categories/${id}`, data, { headers });
+  }
+
+  // DELETE - Remove category
   delete(id: string): Observable<any> {
     const token = this.getToken();
     const headers = new HttpHeaders({
       'Authorization': `Bearer ${token}`
     });
-    
-    console.log('📤 Deleting category:', id);
-    
-    // ✅ CORRECT ENDPOINT: /categories/:id
     return this.http.delete<any>(`${this.baseUrl}/categories/${id}`, { headers });
   }
 
-  /* ================= USER METHODS ================= */
-
-  // GET ONLY ACTIVE CATEGORIES (USER SIDE) - FIXED: ADDED HEADERS
-  getActiveCategories(): Observable<any[]> {
-    const token = this.getToken();
-    const headers = new HttpHeaders({
-      'Authorization': `Bearer ${token}`
-    });
-    
-    console.log('📤 Fetching active categories with token:', token ? 'YES' : 'NO');
-    
-    // ✅ CORRECT ENDPOINT: /categories/active 
-    return this.http.get<any[]>(`${this.baseUrl}/categories/active`, { headers });
+  // TOGGLE (uses PATCH for partial update)
+  toggle(id: string, active: boolean): Observable<any> {
+    return this.patch(id, { active });
   }
-
-  /* ================= HELPER METHODS ================= */
 
   private getToken(): string | null {
     const token = localStorage.getItem('token');
     return token && token !== 'null' && token !== 'undefined' ? token : null;
   }
-}
+} 

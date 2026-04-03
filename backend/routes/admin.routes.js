@@ -12,9 +12,11 @@ const Category = require('../models/category.model');
 // 🔹 GET ALL USERS (excluding password)
 router.get('/users', async (req, res) => {
   try {
-    const users = await User.find().select('-password');
+    const users = await User.find({ role: 'user' }).select('-password');
+    console.log(`✅ Found ${users.length} users`);
     res.json(users);
   } catch (err) {
+    console.error('❌ Error fetching users:', err);
     res.status(500).json({ message: err.message });
   }
 });
@@ -51,8 +53,48 @@ router.delete('/user/:id', async (req, res) => {
 });
 
 /* ================================
+   ADMIN – EXPENSE MANAGEMENT
+================================ */
+
+// 🔹 GET ALL EXPENSES (with user details)
+router.get('/expenses', async (req, res) => {
+  try {
+    const expenses = await Expense.find()
+      .populate('category', 'name')
+      .sort({ date: -1 });
+    
+    console.log(`✅ Found ${expenses.length} expenses`);
+    res.json(expenses);
+  } catch (err) {
+    console.error('❌ Error fetching expenses:', err);
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// 🔹 DELETE EXPENSE
+router.delete('/expense/:id', async (req, res) => {
+  try {
+    await Expense.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Expense deleted successfully' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+/* ================================
    ADMIN – CATEGORY MANAGEMENT
 ================================ */
+
+// ✅ GET ALL CATEGORIES
+router.get('/categories', async (req, res) => {
+  try {
+    const categories = await Category.find();
+    console.log(`✅ Found ${categories.length} categories`);
+    res.json(categories);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
 
 // ✅ ADD CATEGORY
 router.post('/category', async (req, res) => {
@@ -63,27 +105,17 @@ router.post('/category', async (req, res) => {
       return res.status(400).json({ message: 'Category name required' });
     }
 
-    const exists = await Category.findOne({ name });
+    const exists = await Category.findOne({ name: { $regex: new RegExp(`^${name}$`, 'i') } });
     if (exists) {
       return res.status(400).json({ message: 'Category already exists' });
     }
 
     const category = await Category.create({
-      name,
+      name: name.trim(),
       active: true
     });
 
     res.json(category);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-// ✅ GET ALL CATEGORIES
-router.get('/category', async (req, res) => {
-  try {
-    const categories = await Category.find();
-    res.json(categories);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -128,19 +160,34 @@ router.get('/stats', async (req, res) => {
   try {
     const totalUsers = await User.countDocuments({ role: 'user' });
     const totalAdmins = await User.countDocuments({ role: 'admin' });
-
+    
     const expenses = await Expense.find();
     const totalExpenseAmount = expenses.reduce(
-      (sum, e) => sum + Number(e.amount),
-      0
+      (sum, e) => sum + Number(e.amount || 0), 0
     );
-
+    
+    // Get recent users (last 5)
+    const recentUsers = await User.find({ role: 'user' })
+      .sort({ createdAt: -1 })
+      .limit(5)
+      .select('name email createdAt');
+    
+    // Get recent expenses (last 5)
+    const recentExpenses = await Expense.find()
+      .populate('category', 'name')
+      .sort({ date: -1 })
+      .limit(5);
+    
     res.json({
       totalUsers,
       totalAdmins,
-      totalExpenseAmount
+      totalExpenseAmount,
+      totalExpenses: expenses.length,
+      recentUsers,
+      recentExpenses
     });
   } catch (err) {
+    console.error('❌ Error fetching stats:', err);
     res.status(500).json({ message: err.message });
   }
 });
