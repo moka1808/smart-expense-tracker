@@ -1,3 +1,8 @@
+const dns = require('dns');
+// Fix mongodb+srv SRV lookup failures (querySrv ECONNREFUSED) on some Windows/network setups
+dns.setDefaultResultOrder('ipv4first');
+dns.setServers(['1.1.1.1', '8.8.8.8']);
+
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');

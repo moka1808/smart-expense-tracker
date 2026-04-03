@@ -1,0 +1,422 @@
+[33m❯[39m Building...
+🔍 AppComponent initialized
+ERROR ReferenceError: localStorage is not defined
+    at e.isAuthenticated (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:197:2578)
+    at e.ngOnInit (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:197:3973)
+    at UR (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:14238)
+    at Lge (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:14389)
+    at cH (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:14143)
+    at Pb (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:13869)
+    at c2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:48939)
+    at s8 (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:49990)
+    at u2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:48491)
+    at AV (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:48391)
+🔍 AppComponent initialized
+ERROR ReferenceError: localStorage is not defined
+    at e.isAuthenticated (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:197:2578)
+    at e.ngOnInit (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:197:3973)
+    at UR (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:14238)
+    at Lge (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:14389)
+    at cH (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:14143)
+    at Pb (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:13869)
+    at c2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:48939)
+    at s8 (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:49990)
+    at u2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:48491)
+    at AV (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:48391)
+🔍 AppComponent initialized
+ERROR ReferenceError: localStorage is not defined
+    at e.isAuthenticated (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:197:2578)
+    at e.ngOnInit (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:197:3973)
+    at UR (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:14238)
+    at Lge (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:14389)
+    at cH (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:14143)
+    at Pb (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:13869)
+    at c2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:48939)
+    at s8 (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:49990)
+    at u2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:48491)
+    at AV (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:48391)
+🔍 AppComponent initialized
+ERROR ReferenceError: localStorage is not defined
+    at e.isAuthenticated (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/60a3d9be-a529-4bcf-9ab7-bdb3cc0c6450/main.server.mjs:197:2578)
+    at e.ngOnInit (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/60a3d9be-a529-4bcf-9ab7-bdb3cc0c6450/main.server.mjs:197:3973)
+    at UR (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/60a3d9be-a529-4bcf-9ab7-bdb3cc0c6450/main.server.mjs:97:14238)
+    at Lge (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/60a3d9be-a529-4bcf-9ab7-bdb3cc0c6450/main.server.mjs:97:14389)
+    at cH (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/60a3d9be-a529-4bcf-9ab7-bdb3cc0c6450/main.server.mjs:97:14143)
+    at Pb (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/60a3d9be-a529-4bcf-9ab7-bdb3cc0c6450/main.server.mjs:97:13869)
+    at c2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/60a3d9be-a529-4bcf-9ab7-bdb3cc0c6450/main.server.mjs:97:48939)
+    at s8 (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/60a3d9be-a529-4bcf-9ab7-bdb3cc0c6450/main.server.mjs:97:49990)
+    at u2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/60a3d9be-a529-4bcf-9ab7-bdb3cc0c6450/main.server.mjs:97:48491)
+    at AV (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/60a3d9be-a529-4bcf-9ab7-bdb3cc0c6450/main.server.mjs:97:48391)
+🔍 AppComponent initialized
+ERROR ReferenceError: localStorage is not defined
+    at e.isAuthenticated (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:197:2578)
+    at e.ngOnInit (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:197:3973)
+    at UR (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:14238)
+    at Lge (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:14389)
+    at cH (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:14143)
+    at Pb (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:13869)
+    at c2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:48939)
+    at s8 (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:49990)
+    at u2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:48491)
+    at AV (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:48391)
+🔍 AppComponent initialized
+ERROR ReferenceError: localStorage is not defined
+    at e.isAuthenticated (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:197:2578)
+    at e.ngOnInit (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:197:3973)
+    at UR (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:14238)
+    at Lge (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:14389)
+    at cH (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:14143)
+    at Pb (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:13869)
+    at c2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:48939)
+    at s8 (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:49990)
+    at u2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:48491)
+    at AV (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:48391)
+ERROR ReferenceError: localStorage is not defined
+    at e.isAuthenticated (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:197:2578)
+    at e.loadUserProfile (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:293:100156)
+    at e.ngOnInit (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:293:100099)
+    at UR (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:14238)
+    at Lge (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:14389)
+    at cH (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:14143)
+    at Pb (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:13869)
+    at c2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:48939)
+    at s8 (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:49990)
+    at gV (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:49819)
+🔄 Loading active categories for user...
+ERROR ReferenceError: localStorage is not defined
+    at e.getToken (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:293:5430)
+    at e.getActiveCategories (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:293:5215)
+    at e.loadCategories (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:293:60972)
+    at e.ngOnInit (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:293:60808)
+    at UR (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:14238)
+    at Lge (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:14389)
+    at cH (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:14143)
+    at Pb (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:13869)
+    at c2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:48939)
+    at s8 (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:49990)
+=== DASHBOARD INIT ===
+Not in browser, skipping
+🔍 AppComponent initialized
+🔍 AppComponent initialized
+ERROR ReferenceError: localStorage is not defined
+    at e.isAuthenticated (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:197:2578)
+    at e.ngOnInit (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:197:3973)
+    at UR (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:14238)
+    at Lge (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:14389)
+    at cH (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:14143)
+    at Pb (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:13869)
+    at c2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:48939)
+    at s8 (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:49990)
+    at u2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:48491)
+    at AV (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:48391)
+ERROR ReferenceError: localStorage is not defined
+    at e.isAuthenticated (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:197:2578)
+    at e.ngOnInit (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:197:3973)
+    at UR (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:14238)
+    at Lge (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:14389)
+    at cH (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:14143)
+    at Pb (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:13869)
+    at c2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:48939)
+    at s8 (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:49990)
+    at u2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:48491)
+    at AV (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:48391)
+ERROR ReferenceError: localStorage is not defined
+    at e.canActivate (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:293:152922)
+    at file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:124:50675
+    at e._subscribe (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:93:16477)
+    at e._trySubscribe (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:93:4419)
+    at file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:93:4364
+    at Vp (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:93:2214)
+    at e.subscribe (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:93:4280)
+    at file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:93:17486
+    at c6.<anonymous> (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:93:5161)
+    at file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:93:4328
+ERROR ReferenceError: localStorage is not defined
+    at e.canActivate (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:293:152922)
+    at file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:124:50675
+    at e._subscribe (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:93:16477)
+    at e._trySubscribe (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:93:4419)
+    at file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:93:4364
+    at Vp (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:93:2214)
+    at e.subscribe (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:93:4280)
+    at file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:93:17486
+    at c6.<anonymous> (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:93:5161)
+    at file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:93:4328
+🔍 AppComponent initialized
+ERROR ReferenceError: localStorage is not defined
+    at e.isAuthenticated (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:197:2578)
+    at e.ngOnInit (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:197:3973)
+    at UR (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:14238)
+    at Lge (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:14389)
+    at cH (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:14143)
+    at Pb (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:13869)
+    at c2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:48939)
+    at s8 (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:49990)
+    at u2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:48491)
+    at AV (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:48391)
+🔍 AppComponent initialized
+ERROR ReferenceError: localStorage is not defined
+    at e.isAuthenticated (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:197:2578)
+    at e.ngOnInit (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:197:3973)
+    at UR (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:14238)
+    at Lge (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:14389)
+    at cH (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:14143)
+    at Pb (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:13869)
+    at c2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:48939)
+    at s8 (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:49990)
+    at u2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:48491)
+    at AV (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:48391)
+🔍 AppComponent initialized
+ERROR ReferenceError: localStorage is not defined
+    at e.isAuthenticated (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:197:2578)
+    at e.ngOnInit (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:197:3973)
+    at UR (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:14238)
+    at Lge (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:14389)
+    at cH (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:14143)
+    at Pb (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:13869)
+    at c2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:48939)
+    at s8 (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:49990)
+    at u2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:48491)
+    at AV (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/95cc7f98-7457-45e2-97b2-6bf380037cf4/main.server.mjs:97:48391)
+ERROR ReferenceError: localStorage is not defined
+    at e.canActivate (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:293:152922)
+    at file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:124:50675
+    at e._subscribe (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:93:16477)
+    at e._trySubscribe (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:93:4419)
+    at file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:93:4364
+    at Vp (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:93:2214)
+    at e.subscribe (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:93:4280)
+    at file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:93:17486
+    at c6.<anonymous> (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:93:5161)
+    at file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:93:4328
+ERROR ReferenceError: localStorage is not defined
+    at e.getIncomesFromStorage (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:293:224931)
+    at <instance_members_initializer> (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:293:224684)
+    at new e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:293:224897)
+    at $h.ɵfac [as factory] (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:293:228829)
+    at u2 (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:18876)
+    at I1e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:40651)
+    at I_ (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:97:39715)
+    at g2.create (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:123:11051)
+    at TV.createComponent (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:123:13455)
+    at e.activateWith (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/b9903eea-5c3f-4dfc-90c3-1ac960228fe1/main.server.mjs:124:41999)
+🔍 AppComponent initialized
+ERROR ReferenceError: localStorage is not defined
+    at e.isAuthenticated (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:197:2578)
+    at e.ngOnInit (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:197:3973)
+    at UR (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:14238)
+    at Lge (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:14389)
+    at cH (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:14143)
+    at Pb (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:13869)
+    at c2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:48939)
+    at s8 (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:49990)
+    at u2e (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:48491)
+    at AV (file:///C:/Users/User/OneDrive/Documents/GitHub/smart-expense-tracker/.angular/prerender-root/e87393b5-af2b-4503-a2d6-c856948882e5/main.server.mjs:97:48391)
+[32m✔[39m Building...
+[35mBrowser bundles[39m      
+[1mInitial chunk files[22m  [2m | [22m[1mNames[22m           [2m | [22m [1mRaw size[22m[2m | [22m[1mEstimated transfer size[22m
+[32mmain-S3EQVDHY.js[39m     [2m | [22m[2mmain[22m            [2m | [22m  [36m1.64 MB[39m[2m | [22m              [36m386.81 kB[39m
+[32mpolyfills-B6TNHZQ6.js[39m[2m | [22m[2mpolyfills[22m       [2m | [22m [36m34.58 kB[39m[2m | [22m               [36m11.32 kB[39m
+[32mchunk-KAT7YFEL.js[39m    [2m | [22m[2m-[22m               [2m | [22m[36m898 bytes[39m[2m | [22m              [36m898 bytes[39m
+[32mstyles-5INURTSO.css[39m  [2m | [22m[2mstyles[22m          [2m | [22m  [36m0 bytes[39m[2m | [22m                [36m0 bytes[39m
+
+[1m [22m                    [2m | [22m[1mInitial total[22m   [2m | [22m  [1m[91m1.68 MB[39m[22m[2m | [22m              [1m399.02 kB[22m
+
+[1mLazy chunk files[22m     [2m | [22m[1mNames[22m           [2m | [22m [1mRaw size[22m[2m | [22m[1mEstimated transfer size[22m
+[32mchunk-AGSDRZVX.js[39m    [2m | [22m[2mhtml2canvas[22m     [2m | [22m[36m203.12 kB[39m[2m | [22m               [36m38.50 kB[39m
+[32mchunk-TJYAO5AY.js[39m    [2m | [22m[2mindex-es[22m        [2m | [22m[36m158.90 kB[39m[2m | [22m               [36m46.81 kB[39m
+[32mchunk-TGDC2D4Z.js[39m    [2m | [22m[2mpurify-es[22m       [2m | [22m [36m22.37 kB[39m[2m | [22m                [36m7.75 kB[39m
+
+
+[35mServer bundles[39m       
+[1mInitial chunk files[22m  [2m | [22m[1mNames[22m           [2m | [22m [1mRaw size[22m
+[32mmain.server.mjs[39m      [2m | [22m[2mmain.server[22m     [2m | [22m  [36m2.53 MB[39m[2m | [22m                       
+[32mserver.mjs[39m           [2m | [22m[2mserver[22m          [2m | [22m  [36m1.34 MB[39m[2m | [22m                       
+[32mpolyfills.server.mjs[39m [2m | [22m[2mpolyfills.server[22m[2m | [22m[36m266.08 kB[39m[2m | [22m                       
+[32mchunk-H4UZCO6D.mjs[39m   [2m | [22m[2m-[22m               [2m | [22m  [36m2.92 kB[39m[2m | [22m                       
+[32mchunk-GFUZYSQG.mjs[39m   [2m | [22m[2m-[22m               [2m | [22m  [36m1.24 kB[39m[2m | [22m                       
+
+[1mLazy chunk files[22m     [2m | [22m[1mNames[22m           [2m | [22m [1mRaw size[22m
+[32mchunk-EJSJJTUO.mjs[39m   [2m | [22m[2mxhr2[22m            [2m | [22m [36m12.14 kB[39m[2m | [22m                       
+[32mchunk-5WAYVMQQ.mjs[39m   [2m | [22m[2mxhr2[22m            [2m | [22m [36m12.07 kB[39m[2m | [22m                       
+
+[35mPrerendered 12 static routes.[39m
+Application bundle generation failed. [25.407 seconds]
+
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mbundle initial exceeded maximum budget. Budget 500.00 kB was not met by 1.18 MB with a total of 1.68 MB.[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1msrc/app/pages/income/income.component.css exceeded maximum budget. Budget 4.00 kB was not met by 4.71 kB with a total of 8.71 kB.[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1msrc/app/insights/insights.component.css exceeded maximum budget. Budget 4.00 kB was not met by 3.86 kB with a total of 7.86 kB.[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 4.00 kB was not met by 13.24 kB with a total of 17.24 kB.[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 4.00 kB was not met by 16.06 kB with a total of 20.06 kB.[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 4.00 kB was not met by 18.52 kB with a total of 22.52 kB.[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 4.00 kB was not met by 16.74 kB with a total of 20.74 kB.[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 4.00 kB was not met by 18.38 kB with a total of 22.38 kB.[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 4.00 kB was not met by 16.89 kB with a total of 20.89 kB.[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 4.00 kB was not met by 17.75 kB with a total of 21.75 kB.[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 4.00 kB was not met by 17.89 kB with a total of 21.89 kB.[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 4.00 kB was not met by 20.19 kB with a total of 24.19 kB.[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'core-js/modules/es.promise.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'core-js/modules/es.string.match.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'core-js/modules/es.string.replace.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'core-js/modules/es.string.starts-with.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'core-js/modules/es.array.iterator.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'core-js/modules/web.dom-collections.iterator.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'core-js/modules/es.array.reduce.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'core-js/modules/es.string.ends-with.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'core-js/modules/es.string.split.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'raf' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'core-js/modules/es.string.trim.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'rgbcolor' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'core-js/modules/es.array.index-of.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'core-js/modules/es.string.includes.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'core-js/modules/es.array.reverse.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'core-js/modules/es.regexp.to-string.js' used by 'node_modules/canvg/lib/index.es.js' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'jspdf' used by 'src/app/user/user.component.ts' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mModule 'file-saver' used by 'src/app/user/user.component.ts' is not ESM[0m
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: [4mhttps://angular.dev/tools/cli/build#configuring-commonjs-dependencies[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mbundle initial exceeded maximum budget. Budget 1.00 MB was not met by 676.42 kB with a total of 1.68 MB.[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1msrc/app/pages/income/income.component.css exceeded maximum budget. Budget 8.00 kB was not met by 713 bytes with a total of 8.71 kB.[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 8.00 kB was not met by 9.24 kB with a total of 17.24 kB.[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 8.00 kB was not met by 12.06 kB with a total of 20.06 kB.[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 8.00 kB was not met by 14.52 kB with a total of 22.52 kB.[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 8.00 kB was not met by 12.74 kB with a total of 20.74 kB.[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 8.00 kB was not met by 14.38 kB with a total of 22.38 kB.[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 8.00 kB was not met by 12.89 kB with a total of 20.89 kB.[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 8.00 kB was not met by 13.76 kB with a total of 21.75 kB.[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 8.00 kB was not met by 13.89 kB with a total of 21.89 kB.[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mcss-inline-fonts:https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap exceeded maximum budget. Budget 8.00 kB was not met by 16.19 kB with a total of 24.19 kB.[0m
+
+[39m[22m
