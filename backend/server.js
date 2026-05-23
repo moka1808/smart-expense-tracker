@@ -25,6 +25,8 @@ const monthlyIncomeRoutes = require('./routes/monthlyIncomeRoutes');
 const incomeRoutes = require('./routes/income.routes');
 const adminRoutes = require('./routes/admin.routes');
 const auth = require('./middleware/simpleAuth'); 
+const budgetRoutes = require('./routes/budget.routes');
+
 
 // Debug middleware - COMMENTED OUT to reduce logs
 // app.use((req, res, next) => {
@@ -42,6 +44,7 @@ app.use('/api/categories', auth, categoryRoutes);
 app.use('/api/monthly-income', auth, monthlyIncomeRoutes);
 app.use('/api/income', auth, incomeRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/budget', auth, budgetRoutes);
 
 // Test route
 app.get('/api/test', (req, res) => {

@@ -1,0 +1,100 @@
+<!-- frontend/src/app/components/budget-reminder/budget-reminder.component.html -->
+
+<div class="budget-reminder-widget" *ngIf="alerts.length > 0">
+  <!-- Header Section -->
+  <div class="reminder-header">
+    <div class="header-left">
+      <div class="bell-icon">
+        <i class="fas fa-bell"></i>
+        <span class="pulse-dot"></span>
+      </div>
+      <div class="header-text">
+        <h3>Budget Alerts</h3>
+        <p>You have {{ alerts.length }} alert{{ alerts.length > 1 ? 's' : '' }}</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="close-btn" (click)="dismissAll()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerts List -->
+  <div class="reminder-body">
+    <div *ngFor="let alert of alerts; let i = index" class="alert-item" [class.danger]="alert.type === 'danger'" [class.warning]="alert.type === 'warning'">
+      
+      <!-- Alert Icon -->
+      <div class="alert-icon-wrapper">
+        <div class="alert-icon" [class.danger-bg]="alert.type === 'danger'" [class.warning-bg]="alert.type === 'warning'">
+          <i class="fas" [class.fa-exclamation-triangle]="alert.type === 'danger'" [class.fa-chart-line]="alert.type === 'warning'"></i>
+        </div>
+      </div>
+      
+      <!-- Alert Content -->
+      <div class="alert-content-wrapper">
+        <div class="alert-header">
+          <span class="alert-category">{{ alert.category }}</span>
+          <span class="alert-percentage" [class.text-danger]="alert.percentage >= 100" [class.text-warning]="alert.percentage >= 80 && alert.percentage < 100">
+            {{ alert.percentage }}% used
+          </span>
+        </div>
+        
+        <div class="alert-message">{{ alert.message }}</div>
+        
+        <!-- Progress Bar -->
+        <div class="progress-wrapper">
+          <div class="progress-bar">
+            <div class="progress-fill" 
+                 [style.width]="alert.percentage + '%'" 
+                 [class.fill-danger]="alert.percentage >= 100"
+                 [class.fill-warning]="alert.percentage >= 80 && alert.percentage < 100">
+            </div>
+          </div>
+          <div class="progress-labels">
+            <span>0%</span>
+            <span>50%</span>
+            <span>80%</span>
+            <span>100%</span>
+          </div>
+        </div>
+        
+        <!-- Stats -->
+        <div class="alert-stats">
+          <div class="stat">
+            <i class="fas fa-rupee-sign"></i>
+            <span class="stat-label">Spent</span>
+            <strong>₹{{ alert.spent | number }}</strong>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <i class="fas fa-chart-line"></i>
+            <span class="stat-label">Budget</span>
+            <strong>₹{{ alert.budget | number }}</strong>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <i class="fas fa-balance-scale"></i>
+            <span class="stat-label">Remaining</span>
+            <strong [class.text-danger]="(alert.budget - alert.spent) < 0" [class.text-success]="(alert.budget - alert.spent) >= 0">
+              ₹{{ (alert.budget - alert.spent) | number }}
+            </strong>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Action Button -->
+      <button class="view-details-btn" (click)="goToExpenses(alert.category)">
+        <span>View Details</span>
+        <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="reminder-footer" *ngIf="alerts.length > 0">
+    <button class="dismiss-all-btn" (click)="dismissAll()">
+      <i class="fas fa-check-double"></i> Dismiss All
+    </button>
+  </div>
+</div>

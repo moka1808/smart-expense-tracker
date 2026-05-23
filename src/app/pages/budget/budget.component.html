@@ -1,1 +1,207 @@
-<p>budget works!</p>
+<!-- frontend/src/app/pages/budget/budget.component.html -->
+
+<div class="budget-page">
+  <!-- Hero Section -->
+  <div class="hero-section">
+    <div class="hero-content">
+      <div class="hero-icon">
+        <i class="fas fa-chart-pie"></i>
+      </div>
+      <h1>Budget Management</h1>
+      <p>Take control of your finances by setting monthly spending limits</p>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon purple">
+        <i class="fas fa-wallet"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ budgets.length }}</h3>
+        <p>Active Budgets</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <i class="fas fa-tags"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ categories.length }}</h3>
+        <p>Available Categories</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange">
+        <i class="fas fa-bell"></i>
+      </div>
+      <div class="stat-info">
+        <h3>{{ alerts.length }}</h3>
+        <p>Active Alerts</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alert Messages -->
+  <div *ngIf="successMessage" class="alert-message success">
+    <i class="fas fa-check-circle"></i>
+    <span>{{ successMessage }}</span>
+    <button class="close-alert" (click)="successMessage = ''">×</button>
+  </div>
+  <div *ngIf="errorMessage" class="alert-message error">
+    <i class="fas fa-exclamation-circle"></i>
+    <span>{{ errorMessage }}</span>
+    <button class="close-alert" (click)="errorMessage = ''">×</button>
+  </div>
+
+  <!-- Budget Alerts Section (Shows when budget exceeded) -->
+  <div class="alerts-section" *ngIf="alerts.length > 0">
+    <div class="section-header">
+      <div class="header-icon">
+        <i class="fas fa-bell"></i>
+      </div>
+      <h2>Budget Alerts</h2>
+      <span class="alert-badge">{{ alerts.length }}</span>
+    </div>
+    
+    <div class="alerts-list">
+      <div *ngFor="let alert of alerts" class="alert-card" [class.danger]="alert.type === 'danger'" [class.warning]="alert.type === 'warning'">
+        <div class="alert-left">
+          <div class="alert-icon-circle" [class.danger-circle]="alert.type === 'danger'" [class.warning-circle]="alert.type === 'warning'">
+            <i class="fas" [class.fa-exclamation-triangle]="alert.type === 'danger'" [class.fa-clock]="alert.type === 'warning'"></i>
+          </div>
+        </div>
+        <div class="alert-middle">
+          <div class="alert-title">{{ alert.category }}</div>
+          <div class="alert-message-text">{{ alert.message }}</div>
+          <div class="progress-container">
+            <div class="progress-bar-bg">
+              <div class="progress-fill" [style.width]="alert.percentage + '%'" [class.fill-danger]="alert.percentage >= 100" [class.fill-warning]="alert.percentage >= 80 && alert.percentage < 100"></div>
+            </div>
+            <div class="progress-stats">
+              <span>Spent: <strong>₹{{ alert.spent | number }}</strong></span>
+              <span>Budget: <strong>₹{{ alert.budget | number }}</strong></span>
+              <span class="percentage">{{ alert.percentage }}% used</span>
+            </div>
+          </div>
+        </div>
+        <div class="alert-right">
+          <button class="view-expenses-btn" (click)="goToExpenses(alert.category)">
+            View <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Budget Card -->
+  <div class="create-budget-card">
+    <div class="card-header">
+      <div class="header-icon">
+        <i class="fas fa-plus-circle"></i>
+      </div>
+      <div>
+        <h2>Create New Budget</h2>
+        <p>Set a monthly spending limit for any category</p>
+      </div>
+    </div>
+    
+    <div class="card-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>
+            <i class="fas fa-tag"></i> Select Category
+          </label>
+          <div class="custom-select">
+            <select [(ngModel)]="newBudget.categoryId" (change)="onCategoryChange($event)">
+              <option value="" disabled selected>Choose a category</option>
+              <option *ngFor="let cat of categories" [value]="cat._id">
+                <i class="fas fa-tag"></i> {{ cat.name }}
+              </option>
+            </select>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>
+            <i class="fas fa-rupee-sign"></i> Budget Amount
+          </label>
+          <div class="input-with-icon">
+            <span class="currency">₹</span>
+            <input 
+              type="number" 
+              [(ngModel)]="newBudget.amount" 
+              placeholder="0.00"
+              min="0"
+              step="100">
+          </div>
+        </div>
+        
+        <div class="form-group action-group">
+          <button class="create-btn" (click)="setBudget()" [disabled]="isLoading">
+            <i class="fas" [class.fa-spinner]="isLoading" [class.fa-plus]="!isLoading" [class.fa-spin]="isLoading"></i>
+            {{ isLoading ? 'Creating...' : 'Create Budget' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Budgets List Card -->
+  <div class="budgets-list-card">
+    <div class="card-header">
+      <div class="header-icon">
+        <i class="fas fa-list-ul"></i>
+      </div>
+      <div>
+        <h2>Your Budgets</h2>
+        <p>Manage your existing spending limits</p>
+      </div>
+      <div class="header-stats" *ngIf="budgets.length > 0">
+        <span class="total-budget">Total: ₹{{ getTotalBudget() | number }}</span>
+      </div>
+    </div>
+    
+    <div class="card-body">
+      <div *ngIf="budgets.length === 0" class="empty-state">
+        <div class="empty-icon">
+          <i class="fas fa-chart-line"></i>
+        </div>
+        <h3>No Budgets Yet</h3>
+        <p>Create your first budget to start tracking your spending limits</p>
+      </div>
+      
+      <div class="budgets-grid" *ngIf="budgets.length > 0">
+        <div *ngFor="let budget of budgets" class="budget-card-item">
+          <div class="budget-icon">
+            <i class="fas fa-tag"></i>
+          </div>
+          <div class="budget-info">
+            <div class="budget-category">{{ budget.categoryName }}</div>
+            <div class="budget-amount">
+              <span class="currency-symbol">₹</span>
+              {{ budget.amount | number }}
+            </div>
+            <div class="budget-period">Monthly limit</div>
+          </div>
+          <button class="delete-budget-btn" (click)="deleteBudget(budget._id)">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tip Section -->
+  <div class="tip-section">
+    <div class="tip-icon">
+      <i class="fas fa-lightbulb"></i>
+    </div>
+    <div class="tip-content">
+      <h4>Pro Tip</h4>
+      <p>Setting budgets helps you control spending and save more. Try to keep each category under 80% of your budget!</p>
+    </div>
+  </div>
+</div>

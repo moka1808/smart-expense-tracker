@@ -1,0 +1,173 @@
+<div class="profile-container">
+  <!-- Header -->
+  <header class="profile-header">
+    <div class="header-content">
+      <div class="header-left">
+        <a routerLink="/admin" class="back-link">
+          <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+        <h1><i class="fas fa-user-shield"></i> Admin Profile</h1>
+      </div>
+     
+    </div>
+  </header>
+
+  <!-- Messages -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    <i class="fas fa-check-circle"></i> {{ successMessage }}
+  </div>
+  
+  <div *ngIf="errorMessage" class="alert alert-error">
+    <i class="fas fa-exclamation-circle"></i> {{ errorMessage }}
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-overlay">
+    <div class="spinner"></div>
+    <p>Loading...</p>
+  </div>
+
+  <!-- Profile Content -->
+  <div *ngIf="!isLoading" class="profile-content">
+    
+    <!-- Profile Card -->
+    <div class="card profile-card">
+      <div class="card-header">
+        <div class="avatar">
+          <i class="fas fa-user-circle"></i>
+        </div>
+        <div class="header-info">
+          <h2>{{ admin.name }}</h2>
+          <span class="role-badge">
+            <i class="fas fa-shield-alt"></i> Administrator
+          </span>
+        </div>
+        <button *ngIf="!isEditing" class="btn-edit" (click)="isEditing = true">
+          <i class="fas fa-edit"></i> Edit Profile
+        </button>
+      </div>
+
+      <!-- View Mode -->
+      <div *ngIf="!isEditing" class="card-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label"><i class="fas fa-envelope"></i> Email Address</div>
+            <div class="info-value">{{ admin.email }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label"><i class="fas fa-phone"></i> Phone Number</div>
+            <div class="info-value">{{ admin.phone || 'Not provided' }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label"><i class="fas fa-calendar-alt"></i> Joined Date</div>
+            <div class="info-value">{{ formatDate(admin.createdAt) }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label"><i class="fas fa-id-card"></i> User ID</div>
+            <div class="info-value">{{ admin._id }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label"><i class="fas fa-toggle-on"></i> Account Status</div>
+            <div class="info-value">
+              <span class="status-badge active">
+                <i class="fas fa-circle"></i> Active
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Mode -->
+      <div *ngIf="isEditing" class="card-body edit-mode">
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Full Name</label>
+          <input type="text" [(ngModel)]="admin.name" class="form-control" placeholder="Enter full name">
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-envelope"></i> Email Address</label>
+          <input type="email" [(ngModel)]="admin.email" class="form-control" placeholder="Enter email address">
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-phone"></i> Phone Number</label>
+          <input type="tel" [(ngModel)]="admin.phone" class="form-control" placeholder="Enter phone number">
+        </div>
+        <div class="form-actions">
+          <button class="btn-save" (click)="saveProfile()">
+            <i class="fas fa-save"></i> Save Changes
+          </button>
+          <button class="btn-cancel" (click)="cancelEdit()">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Change Password Card -->
+    <div class="card password-card">
+      <div class="card-header">
+        <h3><i class="fas fa-lock"></i> Change Password</h3>
+        <button *ngIf="!isChangingPassword" class="btn-change-pwd" (click)="isChangingPassword = true">
+          <i class="fas fa-key"></i> Change Password
+        </button>
+      </div>
+
+      <div *ngIf="!isChangingPassword" class="card-body">
+        <div class="info-note">
+          <i class="fas fa-info-circle"></i>
+          <p>For security, change your password regularly. Use a strong password with at least 6 characters.</p>
+        </div>
+      </div>
+
+      <div *ngIf="isChangingPassword" class="card-body change-pwd-mode">
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Current Password</label>
+          <input type="password" [(ngModel)]="passwordData.oldPassword" class="form-control" placeholder="Enter current password">
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-key"></i> New Password</label>
+          <input type="password" [(ngModel)]="passwordData.newPassword" class="form-control" placeholder="Enter new password">
+          <small class="form-hint">Password must be at least 6 characters</small>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-check-circle"></i> Confirm New Password</label>
+          <input type="password" [(ngModel)]="passwordData.confirmPassword" class="form-control" placeholder="Confirm new password">
+        </div>
+        <div class="form-actions">
+          <button class="btn-save" (click)="changePassword()">
+            <i class="fas fa-check"></i> Update Password
+          </button>
+          <button class="btn-cancel" (click)="cancelPassword()">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistics Card -->
+    <div class="card stats-card">
+      <div class="card-header">
+        <h3><i class="fas fa-chart-line"></i> System Statistics</h3>
+      </div>
+      <div class="card-body">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-value">{{ stats.totalUsers }}</div>
+            <div class="stat-label">Total Users</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">{{ stats.totalAdmins }}</div>
+            <div class="stat-label">Total Admins</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">{{ stats.totalExpenses || 0 }}</div>
+            <div class="stat-label">Total Expenses</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">₹{{ stats.totalExpenseAmount || 0 }}</div>
+            <div class="stat-label">Total Amount</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

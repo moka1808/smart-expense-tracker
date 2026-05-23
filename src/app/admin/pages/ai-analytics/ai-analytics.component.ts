@@ -1,8 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { AdminAIService } from '../../../services/admin-ai.service';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 @Component({
   selector: 'app-ai-analytics',
@@ -13,6 +12,7 @@ import { AdminAIService } from '../../../services/admin-ai.service';
 })
 export class AiAnalyticsComponent implements OnInit {
   isLoading = false;
+  isChatLoading = false;
   
   // Data
   users: any[] = [];
@@ -29,27 +29,30 @@ export class AiAnalyticsComponent implements OnInit {
   // UI State
   selectedTab = 'overview';
   chatQuery = '';
-  chatResponse = '';
-  isChatLoading = false;
   chatHistory: any[] = [];
 
-  constructor(
-    private http: HttpClient,
-    private aiService: AdminAIService
-  ) {}
+  constructor(private http: HttpClient) {}
 
   ngOnInit(): void {
     this.loadData();
   }
 
+  getAuthHeaders() {
+    const token = localStorage.getItem('token');
+    return new HttpHeaders({
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    });
+  }
+
   loadData() {
     this.isLoading = true;
     
-    // Load all data
+    // Load all data in parallel
     Promise.all([
-      this.http.get<any[]>('http://localhost:5000/api/admin/users').toPromise(),
-      this.http.get<any[]>('http://localhost:5000/api/admin/expenses').toPromise(),
-      this.http.get<any[]>('http://localhost:5000/api/admin/categories').toPromise()
+      this.http.get<any[]>('http://localhost:5000/api/admin/users', { headers: this.getAuthHeaders() }).toPromise(),
+      this.http.get<any[]>('http://localhost:5000/api/admin/expenses', { headers: this.getAuthHeaders() }).toPromise(),
+      this.http.get<any[]>('http://localhost:5000/api/admin/categories', { headers: this.getAuthHeaders() }).toPromise()
     ]).then(([users, expenses, categories]) => {
       this.users = users || [];
       this.expenses = expenses || [];
@@ -66,28 +69,43 @@ export class AiAnalyticsComponent implements OnInit {
 
   runAIAnalysis() {
     // Fraud Detection
-    this.aiService.detectFraud(this.users, this.expenses).subscribe({
-      next: (res) => this.fraudAlerts = res.alerts || []
+    this.http.post('http://localhost:5000/api/admin/ai/detect-fraud', 
+      { users: this.users, expenses: this.expenses }, 
+      { headers: this.getAuthHeaders() }
+    ).subscribe({
+      next: (res: any) => this.fraudAlerts = res.alerts || []
     });
 
     // User Behavior Analysis
-    this.aiService.analyzeUserBehavior(this.users, this.expenses).subscribe({
-      next: (res) => this.userInsights = res
+    this.http.post('http://localhost:5000/api/admin/ai/user-behavior', 
+      { users: this.users, expenses: this.expenses }, 
+      { headers: this.getAuthHeaders() }
+    ).subscribe({
+      next: (res: any) => this.userInsights = res
     });
 
     // Financial Forecast
-    this.aiService.forecastExpenses(this.expenses).subscribe({
-      next: (res) => this.forecast = res
+    this.http.post('http://localhost:5000/api/admin/ai/forecast', 
+      { expenses: this.expenses }, 
+      { headers: this.getAuthHeaders() }
+    ).subscribe({
+      next: (res: any) => this.forecast = res
     });
 
     // Anomaly Detection
-    this.aiService.detectAnomalies(this.expenses).subscribe({
-      next: (res) => this.anomalies = res.anomalies || []
+    this.http.post('http://localhost:5000/api/admin/ai/anomalies', 
+      { expenses: this.expenses }, 
+      { headers: this.getAuthHeaders() }
+    ).subscribe({
+      next: (res: any) => this.anomalies = res.anomalies || []
     });
 
-    // Smart Recommendations
-    this.aiService.getRecommendations(this.users, this.expenses, this.categories).subscribe({
-      next: (res) => this.recommendations = res.recommendations || []
+    // Recommendations
+    this.http.post('http://localhost:5000/api/admin/ai/recommendations', 
+      { users: this.users, expenses: this.expenses, categories: this.categories }, 
+      { headers: this.getAuthHeaders() }
+    ).subscribe({
+      next: (res: any) => this.recommendations = res.recommendations || []
     });
   }
 
@@ -95,16 +113,20 @@ export class AiAnalyticsComponent implements OnInit {
     if (!this.chatQuery.trim()) return;
     
     this.isChatLoading = true;
+    
     const context = {
       users: this.users.length,
       expenses: this.expenses.length,
-      totalAmount: this.expenses.reduce((s, e) => s + e.amount, 0),
-      fraudAlerts: this.fraudAlerts.length
+      totalAmount: this.expenses.reduce((s, e) => s + (e.amount || 0), 0),
+      fraudAlerts: this.fraudAlerts.length,
+      inactiveUsers: this.userInsights?.inactiveUsers || 0
     };
     
-    this.aiService.askAI(this.chatQuery, context).subscribe({
-      next: (res) => {
-        this.chatResponse = res.response;
+    this.http.post('http://localhost:5000/api/admin/ai/chat', 
+      { query: this.chatQuery, context: context }, 
+      { headers: this.getAuthHeaders() }
+    ).subscribe({
+      next: (res: any) => {
         this.chatHistory.unshift({
           query: this.chatQuery,
           response: res.response,
@@ -114,7 +136,13 @@ export class AiAnalyticsComponent implements OnInit {
         this.isChatLoading = false;
       },
       error: (err) => {
-        this.chatResponse = 'Sorry, I encountered an error. Please try again.';
+        console.error('Chat error:', err);
+        this.chatHistory.unshift({
+          query: this.chatQuery,
+          response: 'Sorry, I encountered an error. Please try again.',
+          timestamp: new Date()
+        });
+        this.chatQuery = '';
         this.isChatLoading = false;
       }
     });
@@ -126,5 +154,9 @@ export class AiAnalyticsComponent implements OnInit {
       case 'medium': return '#ffc107';
       default: return '#28a745';
     }
+  }
+
+  refreshData() {
+    this.loadData();
   }
 }

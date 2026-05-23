@@ -3,6 +3,9 @@
   <div class="page-header">
     <h1><i class="fas fa-brain"></i> AI Analytics Dashboard</h1>
     <p>Advanced AI-powered insights for your platform</p>
+    <button class="refresh-btn" (click)="refreshData()">
+      <i class="fas fa-sync-alt"></i> Refresh Data
+    </button>
   </div>
 
   <!-- Loading State -->
@@ -107,7 +110,7 @@
       </div>
 
       <div class="fraud-alerts" *ngIf="fraudAlerts.length; else noFraud">
-        <div class="alert-card" *ngFor="let alert of fraudAlerts" [class]="alert.severity">
+        <div class="alert-card" *ngFor="let alert of fraudAlerts" [ngClass]="alert.severity">
           <div class="alert-icon">
             <i class="fas" [ngClass]="{
               'fa-bell': alert.severity === 'high',
@@ -119,7 +122,6 @@
             <h4>{{ alert.title }}</h4>
             <p>{{ alert.description }}</p>
             <div class="alert-details">
-              <span><i class="fas fa-user"></i> {{ alert.userName || 'User' }}</span>
               <span><i class="fas fa-money-bill-wave"></i> ₹{{ alert.amount }}</span>
               <span><i class="fas fa-clock"></i> {{ alert.time }}</span>
             </div>
@@ -170,7 +172,7 @@
       </div>
     </div>
 
-    <!-- AI Chat Assistant Tab - FIXED QUOTES ISSUE -->
+    <!-- AI Chat Assistant Tab -->
     <div class="tab-content" *ngIf="selectedTab === 'chat'">
       <div class="chat-assistant">
         <div class="chat-messages">
@@ -179,18 +181,17 @@
             <h3>Hello Admin! 👋</h3>
             <p>Ask me anything about your platform:</p>
             <div class="example-questions">
-              <!-- FIXED: Using double quotes or escaping single quotes -->
               <button class="example-btn" (click)="chatQuery = 'Show me users with highest expenses'; askAI()">
-                "Show me users with highest expenses"
+                Show me users with highest expenses
               </button>
               <button class="example-btn" (click)="chatQuery = 'Who has not logged in this month?'; askAI()">
-                "Who hasn't logged in this month?"
+                Who has not logged in this month?
               </button>
               <button class="example-btn" (click)="chatQuery = 'What is the average expense per user?'; askAI()">
-                "What's the average expense per user?"
+                What is the average expense per user?
               </button>
               <button class="example-btn" (click)="chatQuery = 'How can I improve user engagement?'; askAI()">
-                "How can I improve user engagement?"
+                How can I improve user engagement?
               </button>
             </div>
           </div>
