@@ -3,6 +3,9 @@ const router = express.Router();
 const mongoose = require('mongoose');
 const Expense = require('../models/expenses.model'); // Make sure path is correct
 const Category = require('../models/category.model');
+const auth = require('../middleware/simpleAuth');
+
+router.use(auth);
 
 const fallbackCategoryNames = [
   'Food', 'Entertainment', 'Shopping', 'Travel', 'Transportation',
@@ -32,7 +35,7 @@ router.get('/', async (req, res) => {
   try {
     console.log('📊 GET Expenses Request');
     
-    const expenses = await Expense.find({})
+    const expenses = await Expense.find({ userId: String(req.userId) })
       .populate('category', 'name')  // <-- ADD THIS LINE
       .sort({ date: -1 });
     
@@ -52,7 +55,7 @@ router.get('/user', async (req, res) => {
       return res.status(401).json({ message: 'Unauthorized' });
     }
     
-    const expenses = await Expense.find({ userId: req.userId })
+    const expenses = await Expense.find({ userId: String(req.userId) })
       .populate('category', 'name')  // <-- ADD THIS LINE
       .sort({ date: -1 });
     
@@ -68,7 +71,7 @@ router.get('/user', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const { title, amount, category, date } = req.body;
-    const userId = req.userId || req.body.userId || 'guest';
+    const userId = String(req.userId);
     
     const categoryId = await resolveCategoryId(category);
     
@@ -103,8 +106,10 @@ router.put('/:id', async (req, res) => {
       updateData.category = await resolveCategoryId(updateData.category);
     }
     
-    const updatedExpense = await Expense.findByIdAndUpdate(
-      id, 
+    delete updateData.userId;
+
+    const updatedExpense = await Expense.findOneAndUpdate(
+      { _id: id, userId: String(req.userId) },
       updateData, 
       { new: true }
     ).populate('category', 'name');  // <-- ADD THIS LINE
@@ -125,7 +130,10 @@ router.put('/:id', async (req, res) => {
 router.delete('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const deletedExpense = await Expense.findByIdAndDelete(id);
+    const deletedExpense = await Expense.findOneAndDelete({
+      _id: id,
+      userId: String(req.userId)
+    });
     
     if (!deletedExpense) {
       return res.status(404).json({ message: 'Expense not found' });

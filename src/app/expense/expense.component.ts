@@ -7,6 +7,7 @@ import { Subscription } from 'rxjs';
 import { CategoryService } from '../services/category.service';
 import { IncomeService } from '../services/income.service';
 import { VoiceAIService, VoiceParsedExpense } from '../services/voice-ai.service';
+import { userStorageKey } from '../services/user-storage';
 import { ExpenseService } from './expense.service';
 import { MonthlyIncomeService } from './monthly-income.service';
 
@@ -65,7 +66,7 @@ export class ExpenseComponent implements OnInit, OnDestroy {
 
     const userStr = localStorage.getItem('currentUser');
     this.user = userStr ? JSON.parse(userStr) : {};
-    this.income = Number(localStorage.getItem('income')) || 0;
+    this.income = Number(localStorage.getItem(userStorageKey('income'))) || 0;
 
     if (!this.user?._id) {
       this.router.navigate(['/login']);
@@ -252,7 +253,7 @@ export class ExpenseComponent implements OnInit, OnDestroy {
   }
 
   saveIncome(): void {
-    localStorage.setItem('income', String(this.income));
+    localStorage.setItem(userStorageKey('income'), String(this.income));
     
     const currentDate = new Date();
     const currentMonth = currentDate.getMonth() + 1;
@@ -268,7 +269,7 @@ export class ExpenseComponent implements OnInit, OnDestroy {
     this.incomeService.setMonthlyIncome(incomeData).subscribe({
       next: (res) => {
         console.log('✅ Income saved to backend:', res);
-        const incomeKey = `income-${currentYear}-${currentMonth}`;
+        const incomeKey = userStorageKey(`income-${currentYear}-${currentMonth}`);
         localStorage.setItem(incomeKey, String(this.income));
         alert(`✅ Income of ₹${this.income} saved for ${currentDate.toLocaleString('default', { month: 'long' })} ${currentYear}`);
       },

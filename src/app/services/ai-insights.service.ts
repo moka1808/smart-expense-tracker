@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { ExpenseService } from '../expense/expense.service';
 import { Observable, map } from 'rxjs';
 import { Insight, FinancialHealth, SmartTip, SpendingPattern } from '../models/insight.model';
+import { userStorageKey } from './user-storage';
 
 @Injectable({
   providedIn: 'root'
@@ -190,7 +191,7 @@ export class AiInsightsService {
     const projectedSpending = dailyAverage * daysLeft;
     
     // Get monthly income
-    const monthlyIncome = Number(localStorage.getItem('income')) || 50000;
+    const monthlyIncome = Number(localStorage.getItem(userStorageKey('income'))) || 0;
     const spentSoFar = totalSpent;
     const projectedSavings = monthlyIncome - (spentSoFar + projectedSpending);
     
@@ -246,7 +247,7 @@ export class AiInsightsService {
 
   // 6. Calculate financial health score
   private calculateHealthScore(expenses: any[]): FinancialHealth {
-    const monthlyIncome = Number(localStorage.getItem('income')) || 50000;
+    const monthlyIncome = Number(localStorage.getItem(userStorageKey('income'))) || 0;
     const totalSpent = expenses.reduce((sum, e) => sum + e.amount, 0);
     
     // Calculate various metrics
@@ -310,7 +311,7 @@ export class AiInsightsService {
   // 7. Generate smart tips
   private generateSmartTips(expenses: any[]): SmartTip[] {
     const tips: SmartTip[] = [];
-    const monthlyIncome = Number(localStorage.getItem('income')) || 50000;
+    const monthlyIncome = Number(localStorage.getItem(userStorageKey('income'))) || 0;
     const totalSpent = expenses.reduce((sum, e) => sum + e.amount, 0);
     const savingsRate = ((monthlyIncome - totalSpent) / monthlyIncome) * 100;
     

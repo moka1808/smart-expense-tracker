@@ -52,4 +52,34 @@ export class IncomeService {
       headers: this.getHeaders()
     });
   }
+
+  getIncomeEntries(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/entries`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  addIncomeEntry(data: { title: string; amount: number; category: string; date: string; notes?: string }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/entries`, data, {
+      headers: this.getHeaders()
+    });
+  }
+
+  updateIncomeEntry(id: string, data: { title: string; amount: number; category: string; date: string; notes?: string }): Observable<any> {
+    return this.http.put(`${this.apiUrl}/entries/${id}`, data, {
+      headers: this.getHeaders()
+    });
+  }
+
+  deleteIncomeEntry(id: string): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/entries/${id}`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  clearIncomeEntries(): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/entries`, {
+      headers: this.getHeaders()
+    });
+  }
 }

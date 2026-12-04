@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { IncomeService } from '../../services/income.service';
 
 interface Income {
-  id: number;
+  id: string;
   title: string;
   amount: number;
   category: string;
@@ -19,92 +20,43 @@ interface Income {
   styleUrls: ['./income.component.css']
 })
 export class IncomeComponent implements OnInit {
-  // Get data from localStorage or use empty array
-  incomes: Income[] = this.getIncomesFromStorage();
-  
+  incomes: Income[] = [];
   filteredIncomes: Income[] = [];
   searchQuery: string = '';
   selectedCategory: string = 'all';
   currentPage: number = 1;
   itemsPerPage: number = 10;
+  isSaving = false;
 
-  newIncome: Income = {
-    id: 0,
-    title: '',
-    amount: 0,
-    category: '',
-    date: new Date().toISOString().split('T')[0]
-  };
+  newIncome: Income = this.emptyIncome();
 
-  constructor() {}
+  constructor(private incomeService: IncomeService) {}
 
-  // Get incomes from localStorage
-  private getIncomesFromStorage(): Income[] {
-    if (typeof localStorage === 'undefined') {
-      return [];
-    }
-
-    const storedIncomes = localStorage.getItem('incomes');
-    if (storedIncomes) {
-      try {
-        return JSON.parse(storedIncomes);
-      } catch (error) {
-        console.error('Error parsing incomes from localStorage:', error);
-        return [];
-      }
-    }
-    
-    // If no data in localStorage, use default data and save it
-    const defaultIncomes: Income[] = [
-      {
-        id: 1,
-        title: 'Monthly Salary',
-        amount: 85000,
-        category: 'salary',
-        date: new Date().toISOString().split('T')[0],
-        notes: 'Regular monthly salary from company'
-      },
-      {
-        id: 2,
-        title: 'Freelance Project',
-        amount: 35000,
-        category: 'freelance',
-        date: new Date().toISOString().split('T')[0],
-        notes: 'Website development for client'
-      }
-    ];
-    
-    // Save default data to localStorage
-    localStorage.setItem('incomes', JSON.stringify(defaultIncomes));
-    return defaultIncomes;
+  private emptyIncome(): Income {
+    return {
+      id: '',
+      title: '',
+      amount: 0,
+      category: '',
+      date: new Date().toISOString().split('T')[0]
+    };
   }
 
-  // Save incomes to localStorage
-  private saveIncomesToStorage(): void {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-    localStorage.setItem('incomes', JSON.stringify(this.incomes));
+  private mapEntry(entry: any): Income {
+    return {
+      id: entry._id || entry.id,
+      title: entry.title,
+      amount: Number(entry.amount) || 0,
+      category: entry.category || 'other',
+      date: entry.date ? String(entry.date).split('T')[0] : '',
+      notes: entry.notes || ''
+    };
   }
 
-  // ===== BACK TO DASHBOARD LOGIC =====
   goToDashboard() {
-    // Option 1: Go back in browser history (recommended)
     window.history.back();
-    
-    // Option 2: Redirect to specific URL (uncomment if you know the URL)
-    // window.location.href = '/dashboard';
-    // window.location.href = 'index.html';
-    // window.location.href = '/';
-    
-    // Option 3: Show alert and redirect
-    // alert('Redirecting to Dashboard...');
-    // setTimeout(() => {
-    //   window.location.href = '/dashboard';
-    // }, 1000);
   }
 
-  // Format date to display
   formatDate(dateString: string): string {
     try {
       const date = new Date(dateString);
@@ -114,7 +66,6 @@ export class IncomeComponent implements OnInit {
     }
   }
 
-  // Get day of week
   getDayOfWeek(dateString: string): string {
     try {
       const date = new Date(dateString);
@@ -128,15 +79,27 @@ export class IncomeComponent implements OnInit {
     return this.incomes.reduce((sum, income) => sum + income.amount, 0);
   }
 
+  get isEditing(): boolean {
+    return !!this.newIncome.id;
+  }
+
   ngOnInit() {
-    this.filteredIncomes = [...this.incomes];
-    
-    // Auto-save when leaving page
-    if (typeof window !== 'undefined') {
-      window.addEventListener('beforeunload', () => {
-        this.saveIncomesToStorage();
-      });
-    }
+    this.loadIncomes();
+  }
+
+  loadIncomes() {
+    this.incomeService.getIncomeEntries().subscribe({
+      next: (entries) => {
+        this.incomes = (entries || []).map(entry => this.mapEntry(entry));
+        this.filterIncomes();
+      },
+      error: (err) => {
+        console.error('Error loading incomes:', err);
+        this.incomes = [];
+        this.filteredIncomes = [];
+        alert('Could not load your income. Please login again and retry.');
+      }
+    });
   }
 
   addIncome() {
@@ -145,50 +108,41 @@ export class IncomeComponent implements OnInit {
       return;
     }
 
-    // Generate new ID
-    const newId = this.incomes.length > 0 ? Math.max(...this.incomes.map(i => i.id)) + 1 : 1;
-    
-    // Create new income object
-    const incomeToAdd: Income = {
-      id: newId,
+    const payload = {
       title: this.newIncome.title,
       amount: Number(this.newIncome.amount),
       category: this.newIncome.category,
       date: this.newIncome.date || new Date().toISOString().split('T')[0],
-      notes: this.newIncome.notes
+      notes: this.newIncome.notes || ''
     };
-    
-    // Add to beginning of array
-    this.incomes.unshift(incomeToAdd);
-    
-    // Save to localStorage
-    this.saveIncomesToStorage();
-    
-    // Update filtered list
-    this.filterIncomes();
-    
-    // Reset form
-    this.resetForm();
-    
-    alert('Income added successfully! Data saved locally.');
+
+    this.isSaving = true;
+    const request = this.newIncome.id
+      ? this.incomeService.updateIncomeEntry(this.newIncome.id, payload)
+      : this.incomeService.addIncomeEntry(payload);
+
+    request.subscribe({
+      next: () => {
+        this.isSaving = false;
+        this.resetForm();
+        this.loadIncomes();
+      },
+      error: (err) => {
+        this.isSaving = false;
+        console.error('Error saving income:', err);
+        alert('Failed to save income for this account.');
+      }
+    });
   }
 
   resetForm() {
-    this.newIncome = {
-      id: 0,
-      title: '',
-      amount: 0,
-      category: '',
-      date: new Date().toISOString().split('T')[0],
-      notes: ''
-    };
+    this.newIncome = this.emptyIncome();
   }
 
   editIncome(income: Income) {
-    this.newIncome = {...income};
-    // Scroll to form
+    this.newIncome = { ...income };
     setTimeout(() => {
-      document.querySelector('.add-income-section')?.scrollIntoView({ 
+      document.querySelector('.add-income-section')?.scrollIntoView({
         behavior: 'smooth',
         block: 'start'
       });
@@ -196,18 +150,17 @@ export class IncomeComponent implements OnInit {
   }
 
   deleteIncome(income: Income) {
-    if (confirm(`Are you sure you want to delete "${income.title}"?`)) {
-      // Remove from array
-      this.incomes = this.incomes.filter(i => i.id !== income.id);
-      
-      // Save to localStorage
-      this.saveIncomesToStorage();
-      
-      // Update filtered list
-      this.filterIncomes();
-      
-      alert('Income deleted successfully!');
+    if (!confirm(`Are you sure you want to delete "${income.title}"?`)) {
+      return;
     }
+
+    this.incomeService.deleteIncomeEntry(income.id).subscribe({
+      next: () => this.loadIncomes(),
+      error: (err) => {
+        console.error('Error deleting income:', err);
+        alert('Failed to delete income.');
+      }
+    });
   }
 
   filterIncomes() {
@@ -241,19 +194,25 @@ export class IncomeComponent implements OnInit {
     }
   }
 
-  // Clear all data from localStorage
   clearAllData() {
-    if (confirm('⚠️ Are you sure you want to clear ALL income data? This cannot be undone!')) {
-      localStorage.removeItem('incomes');
-      this.incomes = [];
-      this.filteredIncomes = [];
-      this.searchQuery = '';
-      this.selectedCategory = 'all';
-      alert('✅ All data cleared! You can start fresh.');
+    if (!confirm('Are you sure you want to clear ALL income data for this account? This cannot be undone!')) {
+      return;
     }
+
+    this.incomeService.clearIncomeEntries().subscribe({
+      next: () => {
+        this.incomes = [];
+        this.filteredIncomes = [];
+        this.searchQuery = '';
+        this.selectedCategory = 'all';
+      },
+      error: (err) => {
+        console.error('Error clearing incomes:', err);
+        alert('Failed to clear income data.');
+      }
+    });
   }
 
-  // Export data to JSON file
   exportData() {
     const dataStr = JSON.stringify(this.incomes, null, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
@@ -265,10 +224,8 @@ export class IncomeComponent implements OnInit {
     link.click();
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
-    alert('Data exported successfully!');
   }
 
-  // Import data from JSON file
   importData(event: any) {
     const file = event.target.files[0];
     if (!file) return;
@@ -277,29 +234,38 @@ export class IncomeComponent implements OnInit {
     reader.onload = (e: any) => {
       try {
         const importedData = JSON.parse(e.target.result);
-        if (Array.isArray(importedData)) {
-          // Generate new IDs for imported data
-          const maxId = this.incomes.length > 0 ? Math.max(...this.incomes.map(i => i.id)) : 0;
-          importedData.forEach((item, index) => {
-            item.id = maxId + index + 1;
-            // Ensure date is valid
-            if (!item.date) {
-              item.date = new Date().toISOString().split('T')[0];
+        if (!Array.isArray(importedData)) {
+          alert('Invalid data format. Expected an array of income records.');
+          return;
+        }
+
+        let pending = importedData.length;
+        if (pending === 0) {
+          alert('No income records found in that file.');
+          return;
+        }
+
+        importedData.forEach((item: any) => {
+          this.incomeService.addIncomeEntry({
+            title: item.title,
+            amount: Number(item.amount) || 0,
+            category: item.category || 'other',
+            date: item.date || new Date().toISOString().split('T')[0],
+            notes: item.notes || ''
+          }).subscribe({
+            next: () => {
+              pending -= 1;
+              if (pending === 0) this.loadIncomes();
+            },
+            error: () => {
+              pending -= 1;
+              if (pending === 0) this.loadIncomes();
             }
           });
-          
-          // Add imported data to existing data
-          this.incomes = [...importedData, ...this.incomes];
-          this.saveIncomesToStorage();
-          this.filterIncomes();
-          alert(`✅ Successfully imported ${importedData.length} income records!`);
-        } else {
-          alert('❌ Invalid data format. Expected an array of income records.');
-        }
-      } catch (error) {
-        alert('❌ Error parsing JSON file. Please check the file format.');
+        });
+      } catch {
+        alert('Error parsing JSON file. Please check the file format.');
       }
-      // Reset file input
       event.target.value = '';
     };
     reader.readAsText(file);

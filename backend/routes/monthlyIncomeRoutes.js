@@ -3,8 +3,8 @@ const router = express.Router();
 const MonthlyIncome = require('../models/MonthlyIncome');
 const jwt = require('jsonwebtoken');
 
-// ✅ MUST MATCH users.routes.js
-const JWT_SECRET = 'moneywise-secret-key-2026-change-in-production';
+// Must match the secret used when login issues the token
+const JWT_SECRET = 'your-super-secret-key-change-this-in-production';
 
 const authenticateToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];

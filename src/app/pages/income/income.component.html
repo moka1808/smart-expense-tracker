@@ -101,8 +101,8 @@
           
           <div class="form-group form-actions-container">
             <div class="form-actions">
-              <button class="btn btn-primary" (click)="addIncome()">
-                Add Income
+              <button class="btn btn-primary" (click)="addIncome()" [disabled]="isSaving">
+                {{ isEditing ? 'Update Income' : 'Add Income' }}
               </button>
               <button class="btn-secondary" (click)="resetForm()">
                 Clear

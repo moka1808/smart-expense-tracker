@@ -1,11 +1,10 @@
-
 const mongoose = require('mongoose');
 
-const IncomeSchema = new mongoose.Schema({
+const incomeEntrySchema = new mongoose.Schema({
   userId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
+    type: String,
+    required: true,
+    index: true
   },
   title: {
     type: String,
@@ -19,21 +18,15 @@ const IncomeSchema = new mongoose.Schema({
   },
   category: {
     type: String,
-    enum: ['Salary', 'Freelance', 'Investment', 'Business', 'Other'],
-    default: 'Other'
+    default: 'other'
   },
   date: {
-    type: Date,
-    default: Date.now
-  },
-  recurring: {
-    type: Boolean,
-    default: false
+    type: String
   },
   notes: {
     type: String,
-    trim: true
+    default: ''
   }
 }, { timestamps: true });
 
-module.exports = mongoose.model('Income', IncomeSchema);
+module.exports = mongoose.model('IncomeEntry', incomeEntrySchema);

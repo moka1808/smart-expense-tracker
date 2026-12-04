@@ -22,6 +22,7 @@ import * as XLSX from 'xlsx';
 import * as FileSaver from 'file-saver';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../auth/auth.service';
+import { userStorageKey } from '../services/user-storage';
 
 @Component({
   selector: 'app-user',
@@ -45,6 +46,7 @@ export class UserComponent implements OnInit, AfterViewInit {
   categories: any[] = [];
 
   totalIncome = 0;
+  private incomeEntriesTotal = 0;
   totalExpense = 0;
   balance = 0;
   currentDate = new Date();
@@ -162,6 +164,21 @@ export class UserComponent implements OnInit, AfterViewInit {
   }
 
   loadAllMonthlyIncomes() {
+    this.incomeService.getIncomeEntries().subscribe({
+      next: (entries: any[]) => {
+        this.incomeEntriesTotal = (entries || []).reduce(
+          (sum, item) => sum + Number(item.amount || 0),
+          0
+        );
+        this.calculateTotalIncome();
+        this.updateDashboard();
+      },
+      error: (err) => {
+        console.error('Error loading income entries:', err);
+        this.incomeEntriesTotal = 0;
+      }
+    });
+
     this.incomeService.getAllIncomes().subscribe({
       next: (res: any[]) => {
         this.monthlyIncomes = res || [];
@@ -181,9 +198,21 @@ export class UserComponent implements OnInit, AfterViewInit {
 
   calculateTotalIncome() {
   console.log('💰 Calculating total income...');
+
+  if (this.incomeEntriesTotal > 0) {
+    this.totalIncome = this.incomeEntriesTotal;
+    console.log('💰 Total income from this user income records:', this.totalIncome);
+    return;
+  }
   
   // Get the monthly income amount (from localStorage or default)
-  const monthlyIncomeAmount = Number(localStorage.getItem('income')) || this.defaultMonthlyIncome;
+  if (this.monthlyIncomes?.length) {
+    this.totalIncome = this.monthlyIncomes.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    console.log('💰 Total income from this user monthly records:', this.totalIncome);
+    return;
+  }
+
+  const monthlyIncomeAmount = Number(localStorage.getItem(userStorageKey('income'))) || 0;
   console.log('Monthly income amount:', monthlyIncomeAmount);
   
   // Get all unique months from expenses
@@ -288,52 +317,33 @@ export class UserComponent implements OnInit, AfterViewInit {
   }
 
   loadMonthlyIncome() {
-    // Get default income from localStorage or use preset
-    const defaultIncome = Number(localStorage.getItem('income')) || this.defaultMonthlyIncome;
-    
-    // First check localStorage for month-specific income
-    const incomeKey = `income-${this.selectedYear}-${this.selectedMonthNumber}`;
+    const found = this.monthlyIncomes.find(
+      i => Number(i.year) === this.selectedYear && Number(i.month) === this.selectedMonthNumber
+    );
+
+    if (found) {
+      this.monthlyIncome = Number(found.amount) || 0;
+      return;
+    }
+
+    const incomeKey = userStorageKey(`income-${this.selectedYear}-${this.selectedMonthNumber}`);
     const localMonthIncome = localStorage.getItem(incomeKey);
-    
+    const accountIncome = Number(localStorage.getItem(userStorageKey('income'))) || 0;
+
     if (localMonthIncome) {
-      // Use month-specific income from localStorage
       this.monthlyIncome = Number(localMonthIncome);
-      console.log('💰 Monthly income from localStorage (month-specific):', this.monthlyIncome);
-    } 
-    // If it's a past month, use the default income (same as current month)
-    else if (this.selectedYear < new Date().getFullYear() || 
-             (this.selectedYear === new Date().getFullYear() && this.selectedMonthNumber < new Date().getMonth() + 1)) {
-      this.monthlyIncome = defaultIncome;
-      console.log('💰 Past month - using default income:', this.monthlyIncome);
+      return;
     }
-    // For current month, check if we have stored income
-    else if (this.selectedMonthNumber === new Date().getMonth() + 1 && this.selectedYear === new Date().getFullYear()) {
-      // Use general income for current month
-      this.monthlyIncome = defaultIncome;
-      console.log('💰 Current month - using default income:', this.monthlyIncome);
-    } else {
-      // Try to find in stored incomes from backend
-      const found = this.monthlyIncomes.find(
-        i => i.year === this.selectedYear && i.month === this.selectedMonthNumber
-      );
-      
-      if (found) {
-        this.monthlyIncome = found.amount;
-        console.log('💰 Monthly income from backend:', this.monthlyIncome);
-      } else {
-        // Fetch from API as last resort
-        this.incomeService.getMonthlyIncome(this.selectedYear, this.selectedMonthNumber).subscribe({
-          next: (res: any) => {
-            this.monthlyIncome = res.amount || defaultIncome;
-            console.log('💰 Monthly income from API:', this.monthlyIncome);
-          },
-          error: (err) => {
-            console.error('Error loading monthly income:', err);
-            this.monthlyIncome = defaultIncome;
-          }
-        });
+
+    this.incomeService.getMonthlyIncome(this.selectedYear, this.selectedMonthNumber).subscribe({
+      next: (res: any) => {
+        this.monthlyIncome = Number(res?.amount) || accountIncome;
+      },
+      error: (err) => {
+        console.error('Error loading monthly income:', err);
+        this.monthlyIncome = accountIncome;
       }
-    }
+    });
   }
 
   getMonthlySavings(): number {

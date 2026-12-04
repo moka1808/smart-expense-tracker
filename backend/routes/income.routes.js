@@ -1,12 +1,125 @@
 const express = require('express');
 const router = express.Router();
 const Income = require('../models/income.model');
+const IncomeEntry = require('../models/Income');
+
+function requireUser(req, res) {
+  if (!req.userId) {
+    res.status(401).json({ message: 'Authentication required' });
+    return null;
+  }
+  return String(req.userId);
+}
+
+// Income history entries (one list per logged-in user)
+router.get('/entries', async (req, res) => {
+  try {
+    const userId = requireUser(req, res);
+    if (!userId) return;
+
+    const entries = await IncomeEntry.find({ userId }).sort({ date: -1, createdAt: -1 });
+    res.json(entries);
+  } catch (err) {
+    console.error('Error fetching income entries:', err);
+    res.status(500).json({ message: err.message });
+  }
+});
+
+router.post('/entries', async (req, res) => {
+  try {
+    const userId = requireUser(req, res);
+    if (!userId) return;
+
+    const { title, amount, category, date, notes } = req.body;
+    if (!title || amount === undefined || amount === null || amount === '') {
+      return res.status(400).json({ message: 'Title and amount are required' });
+    }
+
+    const entry = await IncomeEntry.create({
+      userId,
+      title: String(title).trim(),
+      amount: Number(amount),
+      category: category || 'other',
+      date: date || new Date().toISOString().split('T')[0],
+      notes: notes || ''
+    });
+
+    res.status(201).json(entry);
+  } catch (err) {
+    console.error('Error creating income entry:', err);
+    res.status(500).json({ message: err.message });
+  }
+});
+
+router.put('/entries/:id', async (req, res) => {
+  try {
+    const userId = requireUser(req, res);
+    if (!userId) return;
+
+    const { title, amount, category, date, notes } = req.body;
+    const updated = await IncomeEntry.findOneAndUpdate(
+      { _id: req.params.id, userId },
+      {
+        title,
+        amount: Number(amount),
+        category,
+        date,
+        notes
+      },
+      { new: true }
+    );
+
+    if (!updated) {
+      return res.status(404).json({ message: 'Income not found' });
+    }
+
+    res.json(updated);
+  } catch (err) {
+    console.error('Error updating income entry:', err);
+    res.status(500).json({ message: err.message });
+  }
+});
+
+router.delete('/entries', async (req, res) => {
+  try {
+    const userId = requireUser(req, res);
+    if (!userId) return;
+
+    await IncomeEntry.deleteMany({ userId });
+    res.json({ message: 'Income entries cleared' });
+  } catch (err) {
+    console.error('Error clearing income entries:', err);
+    res.status(500).json({ message: err.message });
+  }
+});
+
+router.delete('/entries/:id', async (req, res) => {
+  try {
+    const userId = requireUser(req, res);
+    if (!userId) return;
+
+    const deleted = await IncomeEntry.findOneAndDelete({
+      _id: req.params.id,
+      userId
+    });
+
+    if (!deleted) {
+      return res.status(404).json({ message: 'Income not found' });
+    }
+
+    res.json({ message: 'Income deleted successfully' });
+  } catch (err) {
+    console.error('Error deleting income entry:', err);
+    res.status(500).json({ message: err.message });
+  }
+});
 
 // Get monthly income for current user
 router.get('/monthly/:year/:month', async (req, res) => {
   try {
     const { year, month } = req.params;
-    const userId = req.userId || 'guest';
+    const userId = requireUser(req, res);
+    if (!userId) return;
     
     const income = await Income.findOne({
       userId,
@@ -24,7 +137,8 @@ router.get('/monthly/:year/:month', async (req, res) => {
 // Get all monthly incomes for current user
 router.get('/all', async (req, res) => {
   try {
-    const userId = req.userId || 'guest';
+    const userId = requireUser(req, res);
+    if (!userId) return;
     
     const incomes = await Income.find({ userId })
       .sort({ year: -1, month: -1 });
@@ -40,7 +154,8 @@ router.get('/all', async (req, res) => {
 router.post('/monthly', async (req, res) => {
   try {
     const { amount, year, month, source } = req.body;
-    const userId = req.userId || 'guest';
+    const userId = requireUser(req, res);
+    if (!userId) return;
     
     const income = await Income.findOneAndUpdate(
       { userId, year, month },
@@ -64,8 +179,11 @@ router.put('/:id', async (req, res) => {
     const { id } = req.params;
     const { amount, source } = req.body;
     
-    const updatedIncome = await Income.findByIdAndUpdate(
-      id,
+    const userId = requireUser(req, res);
+    if (!userId) return;
+
+    const updatedIncome = await Income.findOneAndUpdate(
+      { _id: id, userId },
       { amount: Number(amount), source },
       { new: true }
     );
@@ -86,7 +204,11 @@ router.delete('/:id', async (req, res) => {
   try {
     const { id } = req.params;
     
-    const deletedIncome = await Income.findByIdAndDelete(id);
+    const userId = requireUser(req, res);
+    if (!userId) return;
+
+    const deletedIncome = await IncomeEntry.findOneAndDelete({ _id: id, userId })
+      || await Income.findOneAndDelete({ _id: id, userId });
     
     if (!deletedIncome) {
       return res.status(404).json({ message: 'Income not found' });
