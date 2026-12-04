@@ -10,11 +10,13 @@ import { VoiceAIService, VoiceParsedExpense } from '../services/voice-ai.service
 import { userStorageKey } from '../services/user-storage';
 import { ExpenseService } from './expense.service';
 import { MonthlyIncomeService } from './monthly-income.service';
+import { BudgetService, BudgetAlert } from '../services/budget.service';
+import { BudgetAlertModalComponent } from '../shared/budget-alert-modal/budget-alert-modal.component';
 
 @Component({
   selector: 'app-expense',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, BudgetAlertModalComponent],
   templateUrl: './expense.component.html',
   styleUrls: ['./expense.component.css']
 })
@@ -26,6 +28,7 @@ export class ExpenseComponent implements OnInit, OnDestroy {
   isEdit = false;
   editIndex: number | null = null;
   categories: any[] = [];
+  budgetAlerts: BudgetAlert[] = [];
 
   // Voice AI properties
   isListening = false;
@@ -57,6 +60,7 @@ export class ExpenseComponent implements OnInit, OnDestroy {
     private monthlyIncomeService: MonthlyIncomeService,
     private incomeService: IncomeService,
     private voiceAIService: VoiceAIService,
+    private budgetService: BudgetService,
     private router: Router,
     @Inject(PLATFORM_ID) platformId: Object
   ) {
@@ -353,10 +357,12 @@ export class ExpenseComponent implements OnInit, OnDestroy {
 
     if (this.isEdit && this.editIndex !== null) {
       const id = this.expenses[this.editIndex]._id;
+      const targetDate = payload.date;
       this.expenseService.updateExpense(id, payload).subscribe({
         next: () => {
           this.resetForm();
           this.loadExpenses();
+          this.checkBudgetAlerts(targetDate);
         },
         error: (err: any) => {
           console.error('Update error:', err);
@@ -364,10 +370,12 @@ export class ExpenseComponent implements OnInit, OnDestroy {
         }
       });
     } else {
+      const targetDate = payload.date;
       this.expenseService.addExpense(payload).subscribe({
         next: () => {
           this.resetForm();
           this.loadExpenses();
+          this.checkBudgetAlerts(targetDate);
         },
         error: (err: any) => {
           console.error('Add error:', err);
@@ -375,6 +383,23 @@ export class ExpenseComponent implements OnInit, OnDestroy {
         }
       });
     }
+  }
+
+  private checkBudgetAlerts(dateStr: string): void {
+    const d = dateStr ? new Date(dateStr) : new Date();
+    const month = d.getMonth() + 1;
+    const year = d.getFullYear();
+
+    this.budgetService.getBudgets(month, year).subscribe({
+      next: (budgets) => {
+        if (!budgets || budgets.length === 0) return;
+        this.expenseService.getExpenses().subscribe({
+          next: (expenses) => {
+            this.budgetAlerts = this.budgetService.getThresholdAlerts(budgets, expenses || [], month, year);
+          }
+        });
+      }
+    });
   }
 
   editExpense(index: number): void {

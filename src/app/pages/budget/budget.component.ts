@@ -2,9 +2,10 @@ import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { BudgetService, BudgetItem } from '../../services/budget.service';
+import { BudgetService, BudgetItem, BudgetAlert } from '../../services/budget.service';
 import { ExpenseService } from '../../expense/expense.service';
 import { CategoryService } from '../../services/category.service';
+import { BudgetAlertModalComponent } from '../../shared/budget-alert-modal/budget-alert-modal.component';
 
 interface BudgetView extends BudgetItem {
   spent: number;
@@ -16,7 +17,7 @@ interface BudgetView extends BudgetItem {
 @Component({
   selector: 'app-budget',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, BudgetAlertModalComponent],
   templateUrl: './budget.component.html',
   styleUrl: './budget.component.css'
 })
@@ -50,6 +51,7 @@ export class BudgetComponent implements OnInit {
   isSaving = false;
   errorMessage = '';
   successMessage = '';
+  activeAlerts: BudgetAlert[] = [];
 
   constructor(
     private budgetService: BudgetService,
@@ -88,6 +90,12 @@ export class BudgetComponent implements OnInit {
         this.expenseService.getExpenses().subscribe({
           next: (expenses) => {
             this.expenses = expenses || [];
+            this.activeAlerts = this.budgetService.getThresholdAlerts(
+              this.budgets,
+              this.expenses,
+              this.selectedMonth,
+              this.selectedYear
+            );
             this.isLoading = false;
           },
           error: (err) => {

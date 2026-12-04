@@ -12,6 +12,14 @@ export interface BudgetItem {
   alertThreshold?: number;
 }
 
+export interface BudgetAlert {
+  category: string;
+  spent: number;
+  limit: number;
+  percentage: number;
+  level: 'warning' | 'exceeded';
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -51,5 +59,37 @@ export class BudgetService {
 
   deleteBudget(id: string): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
+  }
+
+  getThresholdAlerts(budgets: BudgetItem[], expenses: any[], month: number, year: number): BudgetAlert[] {
+    const periodExpenses = (expenses || []).filter(e => {
+      if (!e.date) return false;
+      const d = new Date(e.date);
+      return d.getMonth() + 1 === Number(month) && d.getFullYear() === Number(year);
+    });
+
+    const alerts: BudgetAlert[] = [];
+    for (const b of budgets || []) {
+      const limit = Number(b.amount) || 0;
+      if (limit <= 0) continue;
+
+      const spent = b.category.toLowerCase() === 'overall monthly'
+        ? periodExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0)
+        : periodExpenses
+            .filter(e => {
+              const catName = (e.category?.name || e.categoryName || e.category || '').toString();
+              return catName.toLowerCase() === b.category.toLowerCase();
+            })
+            .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+
+      const percentage = Math.round((spent / limit) * 100);
+      const threshold = b.alertThreshold || 80;
+      if (percentage >= 100) {
+        alerts.push({ category: b.category, spent, limit, percentage, level: 'exceeded' });
+      } else if (percentage >= threshold) {
+        alerts.push({ category: b.category, spent, limit, percentage, level: 'warning' });
+      }
+    }
+    return alerts;
   }
 }

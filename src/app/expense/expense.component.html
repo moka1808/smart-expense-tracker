@@ -289,3 +289,8 @@
     </div>
   </footer>
 </div>
+
+<app-budget-alert-modal
+  [alerts]="budgetAlerts"
+  (close)="budgetAlerts = []">
+</app-budget-alert-modal>
