@@ -1,6 +1,31 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const Expense = require('../models/expenses.model'); // Make sure path is correct
+const Category = require('../models/category.model');
+
+const fallbackCategoryNames = [
+  'Food', 'Entertainment', 'Shopping', 'Travel', 'Transportation',
+  'Bills', 'Healthcare', 'Education', 'Rent', 'Personal Care',
+  'Pets', 'Miscellaneous'
+];
+
+async function resolveCategoryId(categoryInput) {
+  if (!categoryInput) return null;
+  if (mongoose.Types.ObjectId.isValid(categoryInput)) {
+    return categoryInput;
+  }
+  let catName = String(categoryInput).trim();
+  const num = parseInt(catName, 10);
+  if (!isNaN(num) && num >= 1 && num <= fallbackCategoryNames.length) {
+    catName = fallbackCategoryNames[num - 1];
+  }
+  let cat = await Category.findOne({ name: { $regex: new RegExp(`^${catName}$`, 'i') } });
+  if (!cat) {
+    cat = await Category.create({ name: catName || 'Miscellaneous', active: true });
+  }
+  return cat._id;
+}
 
 // GET ALL expenses - ADD POPULATE
 router.get('/', async (req, res) => {
@@ -45,10 +70,12 @@ router.post('/', async (req, res) => {
     const { title, amount, category, date } = req.body;
     const userId = req.userId || req.body.userId || 'guest';
     
+    const categoryId = await resolveCategoryId(category);
+    
     const newExpense = new Expense({
       title,
       amount: Number(amount),
-      category,  // This should be the category ID
+      category: categoryId,  // This should be the category ID
       date: date || new Date(),
       userId
     });
@@ -63,7 +90,7 @@ router.post('/', async (req, res) => {
     
   } catch (err) {
     console.error('Error:', err);
-    res.status(500).json({ message: 'Server error' });
+    res.status(500).json({ message: 'Server error', error: err.message });
   }
 });
 
@@ -71,7 +98,10 @@ router.post('/', async (req, res) => {
 router.put('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const updateData = req.body;
+    const updateData = { ...req.body };
+    if (updateData.category) {
+      updateData.category = await resolveCategoryId(updateData.category);
+    }
     
     const updatedExpense = await Expense.findByIdAndUpdate(
       id, 
@@ -87,7 +117,7 @@ router.put('/:id', async (req, res) => {
     
   } catch (err) {
     console.error('Error:', err);
-    res.status(500).json({ message: 'Server error' });
+    res.status(500).json({ message: 'Server error', error: err.message });
   }
 });
 

@@ -17,9 +17,18 @@ app.use(cors({
 app.use(express.json());
 
 // MongoDB Connection
-mongoose.connect('mongodb+srv://moneywiseUser:moksha1210@cinema.fgf8grl.mongodb.net/moneywiseDB?retryWrites=true&w=majority')
-  .then(() => console.log('✅ MongoDB Atlas Connected'))
-  .catch(err => console.log('❌ MongoDB Error:', err));
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/moneywiseDB';
+mongoose.connect(MONGODB_URI)
+  .then(() => console.log('✅ MongoDB Connected:', MONGODB_URI))
+  .catch(err => {
+    console.log('❌ Primary MongoDB Error:', err.message);
+    if (!MONGODB_URI.includes('127.0.0.1')) {
+      console.log('🔄 Attempting fallback to local MongoDB...');
+      mongoose.connect('mongodb://127.0.0.1:27017/moneywiseDB')
+        .then(() => console.log('✅ Local MongoDB Connected'))
+        .catch(localErr => console.log('❌ Local MongoDB Error:', localErr.message));
+    }
+  });
 
 // Import routes
 const authRoutes = require('./routes/auth.routes');
@@ -43,7 +52,7 @@ const auth = require('./middleware/simpleAuth');
 app.use('/api/auth', authRoutes);
 app.use('/api/users', auth, userRoutes);
 app.use('/api/expenses', expenseRoutes);
-app.use('/api/categories', auth, categoryRoutes);
+app.use('/api/categories', categoryRoutes);
 app.use('/api/monthly-income', auth, monthlyIncomeRoutes);
 app.use('/api/income', auth, incomeRoutes);
 app.use('/api/admin', adminRoutes);
