@@ -78,6 +78,7 @@ export class ExpenseComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (!this.isBrowser) return;
     this.loadCategories();
     this.loadExpenses();
     this.checkMonthlyIncome();

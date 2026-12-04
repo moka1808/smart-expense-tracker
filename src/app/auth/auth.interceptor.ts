@@ -12,7 +12,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     // Get token from localStorage
-    let token = localStorage.getItem('token');
+    let token = typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null;
     
     console.log('🌐 Interceptor - Request URL:', req.url);
     console.log('🔐 Token exists:', !!token);
@@ -37,7 +37,9 @@ export class AuthInterceptor implements HttpInterceptor {
         
         if (error.status === 401) {
           console.log('🛑 Unauthorized - Clearing session');
-          localStorage.clear();
+          if (typeof localStorage !== 'undefined') {
+            localStorage.clear();
+          }
           this.router.navigate(['/login']);
         }
         

@@ -40,6 +40,10 @@ export class IncomeComponent implements OnInit {
 
   // Get incomes from localStorage
   private getIncomesFromStorage(): Income[] {
+    if (typeof localStorage === 'undefined') {
+      return [];
+    }
+
     const storedIncomes = localStorage.getItem('incomes');
     if (storedIncomes) {
       try {
@@ -77,6 +81,9 @@ export class IncomeComponent implements OnInit {
 
   // Save incomes to localStorage
   private saveIncomesToStorage(): void {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
     localStorage.setItem('incomes', JSON.stringify(this.incomes));
   }
 
@@ -125,9 +132,11 @@ export class IncomeComponent implements OnInit {
     this.filteredIncomes = [...this.incomes];
     
     // Auto-save when leaving page
-    window.addEventListener('beforeunload', () => {
-      this.saveIncomesToStorage();
-    });
+    if (typeof window !== 'undefined') {
+      window.addEventListener('beforeunload', () => {
+        this.saveIncomesToStorage();
+      });
+    }
   }
 
   addIncome() {

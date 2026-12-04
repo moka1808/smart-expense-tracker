@@ -86,6 +86,9 @@ export class CategoryService {
   }
 
   private getToken(): string | null {
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
     const token = localStorage.getItem('token');
     return token && token !== 'null' && token !== 'undefined' ? token : null;
   }
