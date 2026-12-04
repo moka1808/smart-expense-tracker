@@ -1,7 +1,7 @@
 // src/app/app.config.ts
 import { ApplicationConfig } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideHttpClient, withInterceptorsFromDi, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptorsFromDi, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { Route } from '@angular/router';// Adjust path if needed
 import { AuthInterceptor } from './auth/auth.interceptor';
 import { Router } from 'express';
@@ -11,6 +11,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
     provideHttpClient(
+      withFetch(),
       withInterceptorsFromDi()
     ),
     {
