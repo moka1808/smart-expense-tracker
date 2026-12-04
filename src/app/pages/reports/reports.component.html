@@ -1,1 +1,122 @@
-<p>reports works!</p>
+<div class="page-wrapper">
+  <div class="top-bar">
+    <button class="btn-back" (click)="goToDashboard()">
+      <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </button>
+    <div class="export-actions">
+      <button class="btn-export pdf" (click)="downloadPDF()">
+        <i class="fas fa-file-pdf"></i> Export PDF
+      </button>
+      <button class="btn-export csv" (click)="downloadCSV()">
+        <i class="fas fa-file-csv"></i> Export CSV
+      </button>
+    </div>
+  </div>
+
+  <div class="page-header">
+    <h1><i class="fas fa-file-alt"></i> Financial Reports</h1>
+    <p>Analyze income, expenses, and category trends with custom filters</p>
+  </div>
+
+  <div class="alert error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div class="card filters-card">
+    <div class="filters-grid">
+      <div class="form-group">
+        <label>From Date</label>
+        <input type="date" [(ngModel)]="startDate" />
+      </div>
+      <div class="form-group">
+        <label>To Date</label>
+        <input type="date" [(ngModel)]="endDate" />
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select [(ngModel)]="selectedType">
+          <option value="all">All</option>
+          <option value="expense">Expenses</option>
+          <option value="income">Income</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select [(ngModel)]="selectedCategory">
+          <option value="">All Categories</option>
+          <option *ngFor="let c of categories" [value]="c.name">{{ c.name }}</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button class="btn-secondary" (click)="resetFilters()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card income">
+      <span>Total Income</span>
+      <strong>₹ {{ totalIncome | number:'1.2-2' }}</strong>
+    </div>
+    <div class="summary-card expense">
+      <span>Total Expenses</span>
+      <strong>₹ {{ totalExpenses | number:'1.2-2' }}</strong>
+    </div>
+    <div class="summary-card" [class.negative]="netSavings < 0">
+      <span>Net Savings</span>
+      <strong>₹ {{ netSavings | number:'1.2-2' }}</strong>
+    </div>
+    <div class="summary-card">
+      <span>Savings Rate</span>
+      <strong>{{ savingsRate }}%</strong>
+    </div>
+  </div>
+
+  <div class="card" *ngIf="expenseBreakdown.length > 0">
+    <h3>Expense Breakdown by Category</h3>
+    <div class="breakdown-list">
+      <div class="breakdown-item" *ngFor="let item of expenseBreakdown">
+        <div class="breakdown-top">
+          <span>{{ item.category }}</span>
+          <span>₹ {{ item.amount | number:'1.2-2' }} ({{ item.percent }}%)</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" [style.width.%]="item.percent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Transactions ({{ combinedRows.length }})</h3>
+    <div class="loading" *ngIf="isLoading">Loading report data...</div>
+    <div class="empty-state" *ngIf="!isLoading && combinedRows.length === 0">
+      <p>No transactions match the selected filters.</p>
+    </div>
+
+    <div class="table-wrap" *ngIf="!isLoading && combinedRows.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of combinedRows">
+            <td>
+              <span class="type-pill" [ngClass]="row.type">{{ row.type | uppercase }}</span>
+            </td>
+            <td>{{ row.title }}</td>
+            <td>{{ row.category }}</td>
+            <td>{{ row.date | date:'mediumDate' }}</td>
+            <td [class.inc]="row.type === 'income'" [class.exp]="row.type === 'expense'">
+              {{ row.type === 'income' ? '+' : '-' }} ₹ {{ row.amount | number:'1.2-2' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

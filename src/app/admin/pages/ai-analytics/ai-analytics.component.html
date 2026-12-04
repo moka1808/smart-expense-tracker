@@ -75,7 +75,9 @@
               <p>{{ rec.message }}</p>
               <small>Impact: {{ rec.impact }}</small>
             </div>
-            <button class="rec-action">Apply</button>
+            <button class="rec-action" (click)="applyRecommendation(rec)">
+              {{ rec.applied ? 'Applied' : 'Apply' }}
+            </button>
           </div>
         </div>
       </div>
@@ -93,7 +95,7 @@
               <p>{{ anomaly.description }}</p>
               <span class="anomaly-date">{{ anomaly.detectedAt | date }}</span>
             </div>
-            <button class="investigate-btn">Investigate</button>
+            <button class="investigate-btn" (click)="investigateAnomaly(anomaly)">Investigate</button>
           </div>
         </div>
       </div>
@@ -124,7 +126,9 @@
               <span><i class="fas fa-clock"></i> {{ alert.time }}</span>
             </div>
           </div>
-          <button class="action-btn">Review</button>
+          <button class="action-btn" (click)="reviewFraudAlert(alert)">
+            {{ alert.reviewed ? 'Reviewed' : 'Review' }}
+          </button>
         </div>
       </div>
       <ng-template #noFraud>

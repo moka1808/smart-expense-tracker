@@ -6,7 +6,9 @@ import { AdminCategoryComponent } from '../admin-category/admin-category.compone
 import { ExpenseComponent } from '../expense/expense.component';
 import { AiAnalyticsComponent } from './pages/ai-analytics/ai-analytics.component';
 import { AdminDashboardComponent } from './pages/dashboard/admin-dashboard.component';
-import { AllExpensesComponent } from '../expense/all-expenses.component'; // IMPORT THIS
+import { AllExpensesComponent } from '../expense/all-expenses.component';
+import { AiAssistantComponent } from './pages/ai-assistant/ai-assistant.component';
+import { FraudDetectionComponent } from './pages/fraud-detection/fraud-detection.component';
 
 export const ADMIN_ROUTES: Routes = [
   {
@@ -18,8 +20,10 @@ export const ADMIN_ROUTES: Routes = [
       { path: 'dashboard', component: AdminDashboardComponent },  // Dashboard content
       { path: 'users', component: AdminUsersComponent },
       { path: 'categories', component: AdminCategoryComponent },
-      { path: 'expenses', component: ExpenseComponent },
+      { path: 'expenses', component: AllExpensesComponent },
       { path: 'ai-analytics', component: AiAnalyticsComponent },
+      { path: 'ai-assistant', component: AiAssistantComponent },
+      { path: 'fraud-detection', component: FraudDetectionComponent },
       { path: '**', redirectTo: 'dashboard' }
     ]
   }

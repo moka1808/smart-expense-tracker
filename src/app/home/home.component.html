@@ -6,7 +6,7 @@
       <span class="logo-subtitle">Smart Expense Tracker</span>
     </div>
     
-    <nav class="nav-links">
+    <nav class="nav-links" [class.open]="mobileMenuOpen">
       <a href="#features" class="nav-link">Features</a>
       <a href="#how-it-works" class="nav-link">How it Works</a>
       <a href="#testimonials" class="nav-link">Testimonials</a>
@@ -18,7 +18,7 @@
       <a routerLink="/register" class="btn btn-primary">Get Started Free</a>
     </div>
     
-    <button class="mobile-menu-btn">
+    <button class="mobile-menu-btn" (click)="toggleMobileMenu()">
       <i class="fas fa-bars"></i>
     </button>
   </div>
@@ -90,7 +90,7 @@
         </div>
         <h3>Real-Time Analytics</h3>
         <p>Get instant insights into your spending patterns with interactive charts and reports.</p>
-        <a href="#" class="feature-link">Learn more →</a>
+        <a routerLink="/register" class="feature-link">Learn more →</a>
       </div>
       
       <div class="feature-card">
@@ -99,7 +99,7 @@
         </div>
         <h3>AI-Powered Insights</h3>
         <p>Receive smart suggestions to save money based on your spending habits.</p>
-        <a href="#" class="feature-link">Learn more →</a>
+        <a routerLink="/register" class="feature-link">Learn more →</a>
       </div>
       
       <div class="feature-card">
@@ -108,7 +108,7 @@
         </div>
         <h3>Mobile Friendly</h3>
         <p>Access your expenses anywhere, anytime with our responsive design.</p>
-        <a href="#" class="feature-link">Learn more →</a>
+        <a routerLink="/register" class="feature-link">Learn more →</a>
       </div>
       
       <div class="feature-card">
@@ -117,7 +117,7 @@
         </div>
         <h3>Bank-Level Security</h3>
         <p>Your financial data is encrypted and securely stored in MongoDB.</p>
-        <a href="#" class="feature-link">Learn more →</a>
+        <a routerLink="/register" class="feature-link">Learn more →</a>
       </div>
     </div>
   </div>

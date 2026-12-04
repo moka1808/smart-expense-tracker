@@ -84,6 +84,7 @@ export class IncomeComponent implements OnInit {
   }
 
   ngOnInit() {
+    if (typeof localStorage === 'undefined') return;
     this.loadIncomes();
   }
 

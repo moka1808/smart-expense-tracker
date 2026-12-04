@@ -16,6 +16,8 @@ export class AdminUsersComponent implements OnInit {
   isLoading = true;
   errorMessage = '';
   currentUser: any = null;
+  currentPage = 1;
+  pageSize = 10;
 
   constructor(
     private authService: AuthService,
@@ -144,5 +146,67 @@ export class AdminUsersComponent implements OnInit {
     console.log('🔍 localStorage debug:');
     console.log('Token:', localStorage.getItem('token'));
     console.log('User:', localStorage.getItem('currentUser'));
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.users.length / this.pageSize));
+  }
+
+  get paginatedUsers(): any[] {
+    const start = (this.currentPage - 1) * this.pageSize;
+    return this.users.slice(start, start + this.pageSize);
+  }
+
+  prevPage(): void {
+    if (this.currentPage > 1) this.currentPage--;
+  }
+
+  nextPage(): void {
+    if (this.currentPage < this.totalPages) this.currentPage++;
+  }
+
+  exportUsers(): void {
+    const headers = ['Name', 'Email', 'Role', 'Active', 'Created'];
+    const rows = this.users.map(u => [
+      `"${(u.name || '').replace(/"/g, '""')}"`,
+      `"${u.email || ''}"`,
+      u.role || 'user',
+      u.active ? 'Active' : 'Inactive',
+      u.createdAt ? new Date(u.createdAt).toISOString().split('T')[0] : ''
+    ].join(','));
+    const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `users-export-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  bulkDeactivate(): void {
+    const activeNonAdmins = this.users.filter(u => u.active && u.role !== 'admin');
+    if (activeNonAdmins.length === 0) {
+      alert('No active non-admin users to deactivate.');
+      return;
+    }
+    if (!confirm(`Deactivate all ${activeNonAdmins.length} active user(s)?`)) return;
+
+    let remaining = activeNonAdmins.length;
+    activeNonAdmins.forEach(u => {
+      this.authService.toggleUserStatus(u._id, false).subscribe({
+        next: () => {
+          remaining--;
+          if (remaining === 0) this.loadUsers();
+        },
+        error: () => {
+          remaining--;
+          if (remaining === 0) this.loadUsers();
+        }
+      });
+    });
+  }
+
+  generateReport(): void {
+    this.router.navigate(['/admin/expenses']);
   }
 }

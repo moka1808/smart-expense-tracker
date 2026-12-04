@@ -1,1 +1,41 @@
-<p>ai-assistant works!</p>
+<div class="assistant-page">
+  <div class="page-header">
+    <h1><i class="fas fa-robot"></i> AI Admin Assistant</h1>
+    <p>Ask questions about live users, expenses, and platform metrics</p>
+  </div>
+
+  <div class="quick-prompts">
+    <button *ngFor="let q of quickPrompts" (click)="sendQuery(q)" [disabled]="isLoading">
+      {{ q }}
+    </button>
+  </div>
+
+  <div class="chat-box">
+    <div class="empty" *ngIf="messages.length === 0">
+      <p>Select a prompt above or type a question below to analyze your live database.</p>
+    </div>
+
+    <div class="msg" *ngFor="let m of messages" [ngClass]="m.role">
+      <div class="bubble">
+        <strong>{{ m.role === 'user' ? 'Admin' : 'AI Assistant' }}</strong>
+        <p>{{ m.text }}</p>
+        <small>{{ m.time | date:'shortTime' }}</small>
+      </div>
+    </div>
+
+    <div class="loading" *ngIf="isLoading">Analyzing live data...</div>
+  </div>
+
+  <div class="input-bar">
+    <input
+      type="text"
+      [(ngModel)]="chatQuery"
+      placeholder="Ask about users, spending, or trends..."
+      (keyup.enter)="sendQuery()"
+      [disabled]="isLoading"
+    />
+    <button (click)="sendQuery()" [disabled]="!chatQuery.trim() || isLoading">
+      <i class="fas fa-paper-plane"></i> Send
+    </button>
+  </div>
+</div>

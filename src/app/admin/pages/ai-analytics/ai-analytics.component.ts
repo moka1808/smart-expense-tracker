@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { AdminAIService } from '../../../services/admin-ai.service';
 
 @Component({
@@ -35,7 +36,8 @@ export class AiAnalyticsComponent implements OnInit {
 
   constructor(
     private http: HttpClient,
-    private aiService: AdminAIService
+    private aiService: AdminAIService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -118,6 +120,26 @@ export class AiAnalyticsComponent implements OnInit {
         this.isChatLoading = false;
       }
     });
+  }
+
+  applyRecommendation(rec: any): void {
+    rec.applied = true;
+    if (rec.id === 'inactive-users') {
+      this.router.navigate(['/admin/users']);
+    } else if (rec.id === 'inactive-categories') {
+      this.router.navigate(['/admin/categories']);
+    } else {
+      this.router.navigate(['/admin/expenses']);
+    }
+  }
+
+  investigateAnomaly(anomaly: any): void {
+    this.router.navigate(['/admin/expenses']);
+  }
+
+  reviewFraudAlert(alertItem: any): void {
+    alertItem.reviewed = true;
+    this.router.navigate(['/admin/expenses']);
   }
 
   getRiskColor(risk: string): string {

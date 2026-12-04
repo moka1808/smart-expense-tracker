@@ -1,1 +1,37 @@
-<p>fraud-detection works!</p>
+<div class="fraud-page">
+  <div class="header-row">
+    <div>
+      <h1><i class="fas fa-shield-alt"></i> Fraud Detection</h1>
+      <p>Automated scan for unusually high or duplicate transactions</p>
+    </div>
+    <button class="btn-scan" (click)="runScan()" [disabled]="isLoading">
+      <i class="fas fa-sync-alt"></i> {{ isLoading ? 'Scanning...' : 'Re-scan Now' }}
+    </button>
+  </div>
+
+  <div class="alert error" *ngIf="errorMessage">{{ errorMessage }}</div>
+  <div class="loading" *ngIf="isLoading">Scanning platform transactions...</div>
+
+  <div class="empty" *ngIf="!isLoading && alerts.length === 0">
+    <i class="fas fa-check-circle"></i>
+    <h3>No Suspicious Activity Detected</h3>
+    <p>All recorded transactions are within normal thresholds.</p>
+  </div>
+
+  <div class="alerts-list" *ngIf="!isLoading && alerts.length > 0">
+    <div class="alert-card" *ngFor="let a of alerts" [ngClass]="a.severity">
+      <div class="alert-info">
+        <span class="sev-badge">{{ a.severity | uppercase }}</span>
+        <h4>{{ a.title }}</h4>
+        <p>{{ a.description }}</p>
+        <small>User: {{ a.userName }} | Amount: ₹{{ a.amount | number:'1.2-2' }} | Date: {{ a.time }}</small>
+      </div>
+      <div class="alert-actions">
+        <button class="btn-review" (click)="markReviewed(a)">
+          {{ a.reviewed ? 'Reviewed' : 'Mark Reviewed' }}
+        </button>
+        <button class="btn-view" (click)="viewExpenses()">View Expenses</button>
+      </div>
+    </div>
+  </div>
+</div>
