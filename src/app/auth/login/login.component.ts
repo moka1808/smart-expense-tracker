@@ -15,6 +15,9 @@ export class LoginComponent {
   loginData = { email: '', password: '' };
   otp = '';
   showOtpForm = false;
+  showForgotPasswordForm = false;
+  forgotPasswordStep: 'email' | 'reset' = 'email';
+  forgotData = { email: '', otp: '', newPassword: '' };
   isLoading = false;
   errorMessage = '';
   successMessage = '';
@@ -179,9 +182,75 @@ export class LoginComponent {
     this.loginData = { email: '', password: '' };
     this.otp = '';
     this.showOtpForm = false;
+    this.showForgotPasswordForm = false;
+    this.forgotPasswordStep = 'email';
+    this.forgotData = { email: '', otp: '', newPassword: '' };
     this.errorMessage = '';
     this.successMessage = '';
     this.pendingEmail = '';
+  }
+
+  // ========== FORGOT PASSWORD ==========
+  openForgotPassword(event: Event) {
+    event.preventDefault();
+    this.showOtpForm = false;
+    this.showForgotPasswordForm = true;
+    this.forgotPasswordStep = 'email';
+    this.forgotData = { email: this.loginData.email || '', otp: '', newPassword: '' };
+    this.errorMessage = '';
+    this.successMessage = '';
+  }
+
+  onSendResetOtp() {
+    if (!this.forgotData.email) {
+      this.errorMessage = 'Please enter your registered email';
+      return;
+    }
+
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.authService.forgotPassword(this.forgotData.email).subscribe({
+      next: (res: any) => {
+        this.isLoading = false;
+        this.forgotPasswordStep = 'reset';
+        this.successMessage = res.message || `Reset OTP sent to ${this.forgotData.email}`;
+      },
+      error: (err: any) => {
+        this.isLoading = false;
+        this.errorMessage = err.error?.message || 'Failed to send reset OTP';
+      }
+    });
+  }
+
+  onResetPassword() {
+    if (!this.forgotData.otp || this.forgotData.otp.length !== 6) {
+      this.errorMessage = 'Please enter 6-digit OTP';
+      return;
+    }
+    if (!this.forgotData.newPassword || this.forgotData.newPassword.length < 6) {
+      this.errorMessage = 'New password must be at least 6 characters';
+      return;
+    }
+
+    this.isLoading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.authService.resetPassword(this.forgotData).subscribe({
+      next: (res: any) => {
+        this.isLoading = false;
+        const email = this.forgotData.email;
+        this.resetForm();
+        this.loginData.email = email;
+        this.successMessage = res.message || 'Password reset successful. Please login.';
+      },
+      error: (err: any) => {
+        this.isLoading = false;
+        this.errorMessage = err.error?.message || 'Failed to reset password';
+      }
+    });
   }
 
   // ========== CHANGE EMAIL ==========

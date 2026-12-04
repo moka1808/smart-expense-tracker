@@ -71,7 +71,7 @@
           </div>
 
           <!-- Step 1: Email & Password (Login) -->
-          <div *ngIf="!showOtpForm" class="login-step fade-in">
+          <div *ngIf="!showOtpForm && !showForgotPasswordForm" class="login-step fade-in">
             <div class="login-header-card">
               <h2>Welcome Back</h2>
               <p class="login-subtitle">Sign in to your MoneyWise account</p>
@@ -112,7 +112,7 @@
                 <input type="checkbox">
                 <span>Remember me</span>
               </label>
-              <a href="#" class="forgot-link">Forgot Password?</a>
+              <a href="javascript:void(0)" (click)="openForgotPassword($event)" class="forgot-link">Forgot Password?</a>
             </div>
 
             <button 
@@ -215,6 +215,92 @@
               <p>• OTP is case-sensitive</p>
               <p>• Do not share OTP with anyone</p>
             </div>
+          </div>
+
+          <!-- Step 3: Forgot Password -->
+          <div *ngIf="showForgotPasswordForm" class="login-step fade-in">
+            <div class="login-header-card">
+              <h2>Reset Password</h2>
+              <p class="login-subtitle">
+                {{ forgotPasswordStep === 'email' ? 'Enter your registered email to receive an OTP' : 'Enter the OTP and your new password' }}
+              </p>
+            </div>
+
+            <div *ngIf="forgotPasswordStep === 'email'">
+              <div class="form-group">
+                <label for="forgotEmail">
+                  <i class="fas fa-envelope"></i> Email Address
+                </label>
+                <input
+                  type="email"
+                  id="forgotEmail"
+                  placeholder="you@example.com"
+                  [(ngModel)]="forgotData.email"
+                  class="form-input"
+                  [disabled]="isLoading"
+                  (keyup.enter)="onSendResetOtp()"
+                >
+              </div>
+
+              <button
+                class="btn-login"
+                (click)="onSendResetOtp()"
+                [disabled]="isLoading || !forgotData.email"
+              >
+                <i class="fas fa-paper-plane"></i>
+                {{ isLoading ? 'Sending...' : 'Send Reset OTP' }}
+              </button>
+            </div>
+
+            <div *ngIf="forgotPasswordStep === 'reset'">
+              <div class="form-group">
+                <label for="resetOtp">
+                  <i class="fas fa-key"></i> One-Time Password
+                </label>
+                <input
+                  type="text"
+                  id="resetOtp"
+                  placeholder="Enter 6-digit OTP"
+                  [(ngModel)]="forgotData.otp"
+                  class="form-input otp-input"
+                  maxlength="6"
+                  [disabled]="isLoading"
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="newPassword">
+                  <i class="fas fa-lock"></i> New Password
+                </label>
+                <input
+                  type="password"
+                  id="newPassword"
+                  placeholder="••••••••"
+                  [(ngModel)]="forgotData.newPassword"
+                  class="form-input"
+                  [disabled]="isLoading"
+                  (keyup.enter)="onResetPassword()"
+                >
+                <div class="input-hint">Minimum 6 characters</div>
+              </div>
+
+              <button
+                class="btn-verify"
+                (click)="onResetPassword()"
+                [disabled]="isLoading || forgotData.otp.length !== 6 || !forgotData.newPassword"
+              >
+                <i class="fas fa-check-circle"></i>
+                {{ isLoading ? 'Resetting...' : 'Reset Password' }}
+              </button>
+            </div>
+
+            <button
+              class="btn-back"
+              (click)="resetForm()"
+              [disabled]="isLoading"
+            >
+              <i class="fas fa-arrow-left"></i> Back to Login
+            </button>
           </div>
         </div>
 

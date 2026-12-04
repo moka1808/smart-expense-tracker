@@ -91,6 +91,14 @@ export class AuthService {
     return this.http.post(`${this.api}/register`, data);
   }
 
+  forgotPassword(email: string): Observable<any> {
+    return this.http.post(`${this.api}/forgot-password`, { email });
+  }
+
+  resetPassword(data: { email: string; otp: string; newPassword: string }): Observable<any> {
+    return this.http.post(`${this.api}/reset-password`, data);
+  }
+
   // ========== PROFILE METHODS ==========
   
   updateProfile(data: any): Observable<any> {
